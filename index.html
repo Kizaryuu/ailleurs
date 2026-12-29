@@ -100,6 +100,9 @@ const CHAIN = ["kevin","lina","maelle","romane","jade","oceane","theo","bryan","
 const CORE = ["kevin","jade","theo","hugo","manon","camille"];
 const EXT = ["lina","bryan","oceane","jeaneudes","priscilla","steven","maelle","gaetan","romane"];
 
+// Code secret de chaque personnage : ouvre sa fiche. Donné par le maître du jeu, à ne pas confondre avec le code personnage (C.code), qui se donne aux autres joueurs.
+const SECRETS = { kevin: "8129", lina: "1650", maelle: "2842", romane: "2944", jade: "2636", oceane: "9549", theo: "3256", bryan: "8427", hugo: "8810", steven: "3954", manon: "7134", priscilla: "6435", gaetan: "5864", camille: "6693", jeaneudes: "9601" };
+
 // État des corps selon les présents
 function bodyState(id, P) {
   if (id === "kevin") return "mort";
@@ -179,7 +182,7 @@ const store = {
 };
 // Efface la progression du joueur sur cet appareil (rencontres, mots reçus, rituel…), sans toucher au personnage, au code de partie, ni à la page MJ et à l'éditeur.
 function resetProgression() {
-  try { Object.keys(localStorage).filter(k => k.startsWith("ailleurs_") && !/^ailleurs_(perso|code|last_perso|mj_|ed_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith("ailleurs_") && !/^ailleurs_(perso|code|secret|last_perso|mj_|ed_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 }
 const root = document.getElementById("app");
 function render() {
@@ -197,7 +200,8 @@ function renderPlayer() {
   const perso = store.get("perso", null);
   if (!perso) return renderChoose();
   const game = decodeCode(store.get("code", ""));
-  if (!game) return renderCodeEntry(perso);
+  const ouvert = !!SANDBOX || store.get("secret", "") === SECRETS[perso];
+  if (!game || !ouvert) return renderCodeEntry(perso, !ouvert);
   const P = presentFromMask(game.mask);
   const c = C[perso];
   const act = etapeJoueur(perso, P, game.act);
@@ -239,22 +243,34 @@ function renderChoose() {
   let sel = null;
   const wrap = h("div", { class: "card" },
     h("h1", null, "L'Ailleurs"),
-    h("p", null, "Choisis le personnage que le maître du jeu t'a attribué. Ne regarde pas les fiches des autres !"));
+    h("p", null, "Choisis le personnage que le maître du jeu t'a attribué. Il te faudra le code de partie et le code secret de ce personnage."));
   const list = h("div", { class: "grid" });
   CHAIN.slice().sort((a, b) => C[a].nom.localeCompare(C[b].nom)).forEach(id => list.append(h("button", { onclick: (ev) => { sel = id; [...list.children].forEach(b => b.classList.remove("on")); ev.currentTarget.classList.add("on"); go.disabled = false; go.textContent = "Je suis " + C[id].nom; } }, C[id].nom)));
-  const go = h("button", { class: "main-btn", disabled: true, onclick: () => { if (sel) { if (!SANDBOX && store.get("last_perso", null) !== sel) { resetProgression(); store.set("last_perso", sel); } store.set("perso", sel); tab = "fiche"; render(); } } }, "Choisis un nom");
+  const go = h("button", { class: "main-btn", disabled: true, onclick: () => { if (sel) { store.set("perso", sel); tab = "fiche"; render(); } } }, "Choisis un nom");
   wrap.append(list, go);
   root.append(wrap, h("p", { class: "foot" }, h("a", { href: "#mj" }, "Maître du jeu")));
 }
-function renderCodeEntry(perso) {
+function renderCodeEntry(perso, demandeSecret) {
   const inp = h("input", { placeholder: "Ex. : K7QM", maxlength: "6", autocapitalize: "characters", autocomplete: "off" });
+  if (decodeCode(store.get("code", ""))) inp.value = store.get("code", "");
+  const sec = h("input", { placeholder: "4 chiffres", maxlength: "6", inputmode: "numeric", autocomplete: "off" });
   const err = h("p", { class: "err" });
-  const submit = () => { if (decodeCode(inp.value)) { store.set("code", normCode(inp.value)); render(); } else err.textContent = "Ce code n'est pas valide. Demande-le au maître du jeu."; };
-  inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  const submit = () => {
+    if (!decodeCode(inp.value)) { err.textContent = "Ce code de partie n'est pas valide. Demande-le au maître du jeu."; return; }
+    if (demandeSecret) {
+      if (normCode(sec.value) !== SECRETS[perso]) { err.textContent = "Ce n'est pas le code secret de " + C[perso].nom + ". Vérifie-le avec le maître du jeu."; return; }
+      if (store.get("last_perso", null) !== perso) { resetProgression(); store.set("last_perso", perso); }
+      store.set("secret", SECRETS[perso]);
+    }
+    store.set("code", normCode(inp.value)); render();
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { if (demandeSecret && !sec.value) sec.focus(); else submit(); } });
+  sec.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
   root.append(h("div", { class: "card" },
     h("h1", null, C[perso].nom),
-    h("p", null, "Entre le code de partie annoncé par le maître du jeu. Il change seulement quand quelqu'un arrive en retard, ou si le maître du jeu débloque la suite."),
-    inp, h("button", { class: "main-btn", onclick: submit }, "Valider"), err,
+    h("p", null, "Entre le code de partie donné par le maître du jeu. Il change seulement quand quelqu'un arrive en retard, ou si le maître du jeu débloque la suite."),
+    demandeSecret ? h("label", null, "Code de partie") : null, inp,
+    demandeSecret ? [h("label", null, "Ton code secret"), sec, h("p", { class: "muted" }, "Le code secret ouvre ta fiche. Ne le donne à personne.")] : null, h("button", { class: "main-btn", onclick: submit }, "Valider"), err,
     h("button", { class: "ghost", onclick: () => { store.set("perso", null); render(); } }, "Ce n'est pas mon personnage")));
   setTimeout(() => inp.focus(), 50);
 }
@@ -406,8 +422,10 @@ function renderMJ() {
 
   m.append(h("button", { class: "ghost", onclick: () => { location.hash = "#edition"; } }, "Ouvrir l'éditeur (tester et modifier les textes)"));
   m.append(h("div", { class: "card code" }, h("div", null, "Code de partie à annoncer"), h("div", { class: "big" }, code), h("small", null, "Les joueurs l'entrent en touchant le bandeau en haut de leur écran.")));
+  m.append(h("details", { class: "card" }, h("summary", null, "Codes secrets des joueurs"), h("p", { class: "muted" }, "Donne à chacun le nom de son personnage, le code de partie (" + code + ") et son code secret. Sans ce code, personne ne peut ouvrir sa fiche."),
+    h("table", null, orderedPresent(P).sort((a, b) => C[a].nom.localeCompare(C[b].nom)).map(x => h("tr", null, h("td", null, C[x].nom), h("td", null, h("b", null, SECRETS[x])))))));
   m.append(section("Ouverture", h("p", { class: "read" }, TEXTES.prologue),
-    h("p", { class: "muted" }, "Lis ce texte et annonce le code de partie. Rappelle aussi que personne ne montre son écran : tout se dit à voix haute. Ensuite, les joueurs avancent seuls : ils se rencontrent et échangent leurs codes, les âmes se font transmettre des messages, puis le groupe reconstitue la phrase du passage, qui ouvre le rituel. Quand tout le monde a envoyé son code de rituel, tu révèles les fins.")));
+    h("p", { class: "muted" }, "Lis ce texte. Chaque joueur doit avoir le code de partie et son code secret (liste ci-dessus). Rappelle aussi que personne ne montre son écran : tout se dit à voix haute. Ensuite, les joueurs avancent seuls : ils se rencontrent et échangent leurs codes, les âmes se font transmettre des messages, puis le groupe reconstitue la phrase du passage, qui ouvre le rituel. Quand tout le monde a envoyé son code de rituel, tu révèles les fins.")));
   m.append(section("Secours", h("p", { class: "muted" }, "Un groupe bloque trop longtemps ? Débloque pour tout le monde, puis annonce le nouveau code de partie."),
     h("div", { class: "grid" }, [[1, "Normal"], [3, "Toutes les âmes en confiance"], [4, "Ouvrir le rituel pour tous"]].map(([i, l]) => h("button", { class: act === i ? "on" : "", onclick: () => { act = i; save(); } }, l)))));
 
