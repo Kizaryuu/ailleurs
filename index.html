@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>L'Ailleurs</title>
+<meta name="claude:search" content="Application de murder party pour téléphone : chaque joueur ouvre sa fiche de personnage, son âme, ses pages de grimoire et ce qu'il remarque chez les autres. Le maître du jeu ouvre la partie avec un code et fait passer le rituel final. Ambiance mystique violette, pages de grimoire en papier.">
+<style id="css">
+:root{--bg:#120f1e;--card:#1d1930;--line:#352e52;--txt:#ece8f8;--mut:#a59fc0;--acc:#c9a8ff;--gold:#f0c674;--red:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2a2148,var(--bg) 60%);background-attachment:fixed;color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:640px;margin:0 auto;padding:12px 12px 60px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:28px;margin:4px 0 8px;color:var(--acc)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 8px}
+h2.sep{margin:24px 4px 8px}
+h3{font-size:15px;margin:14px 0 4px;color:var(--gold)}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card.warn{border-color:var(--red)}
+.card.secret{border-color:var(--red);background:#2a1622}
+.card.secret h2{color:var(--red)}
+.card.volet{border-color:var(--acc);background:#251d3d}
+.card.code{text-align:center}
+.big{font-size:36px;letter-spacing:.15em;font-weight:700;color:var(--gold);margin:4px 0}
+small{color:var(--mut);font-size:13px;display:block}
+.muted{color:var(--mut);font-size:14px}
+.intro{color:var(--mut);font-style:italic;margin:10px 4px}
+.whisper li,.whisper{font-family:Georgia,serif;font-style:italic;color:#d9cff7}
+.read{font-family:Georgia,serif;white-space:pre-line;background:#151126;border-left:3px solid var(--acc);padding:10px 12px;border-radius:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 10px}
+.nom{font-family:Georgia,serif;font-size:24px;color:var(--acc)}
+.role{color:var(--mut);font-size:14px}
+button{font:inherit;color:var(--txt);background:#2a2442;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+button.on{background:var(--acc);color:#1a1230;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5}
+button.ghost{background:none;border:none;color:var(--mut);text-decoration:underline;padding:8px 0;display:block;margin:8px auto}
+button.acte{font-size:13px;text-align:right;background:none;border:1px solid var(--line)}
+button.acte small{font-size:11px}
+.main-btn{display:block;width:100%;margin-top:10px;background:var(--acc);color:#1a1230;font-weight:700;border:none}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;position:sticky;top:0;background:var(--bg);z-index:2;padding-top:6px}
+nav button{flex:1 0 auto;font-size:14px;padding:8px 10px}
+textarea{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0c1a;color:var(--txt);margin-top:6px}
+.small-big{font-size:28px}
+input,select{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0c1a;color:var(--txt);margin-top:6px}
+input{text-transform:uppercase;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.grid.two{grid-template-columns:1fr 1fr}
+.list .row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list input{width:auto;margin:0}
+.err{color:var(--red)}
+.msg{color:var(--gold)}
+.rare{color:var(--gold);font-size:13px}
+details>summary{cursor:pointer;font-weight:600;font-size:17px}
+details[open]>summary{margin-bottom:8px;color:var(--acc)}
+.foot{text-align:center;margin-top:24px;font-size:13px}
+.foot a{color:var(--mut)}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+table.small{font-size:12px}
+.page{background:#efe6d0;color:#2b2416;border-radius:6px;padding:14px 16px;margin:12px 4px;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:rotate(-.4deg)}
+.page:nth-child(even){transform:rotate(.5deg)}
+.page .pt{font-family:Georgia,serif;font-variant:small-caps;font-size:17px;border-bottom:1px solid #b9a77f;margin-bottom:6px;color:#5a3d12}
+.st-orig p{font-family:Georgia,serif;font-style:italic}
+.st-kvn{background:#fff}
+.st-kvn p{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive}
+.st-crayon{background:#e8e1d2}
+.st-crayon p{font-family:"Bradley Hand","Segoe Print","Ink Free",cursive;color:#555}
+.st-manon p{font-family:"Marker Felt","Segoe Print",cursive;font-weight:700;color:#1d3c8a}
+.st-je p{font-family:Georgia,serif;font-size:15px}
+.st-bryan{background:#fffbe6}
+.st-bryan p{font-family:Impact,"Arial Black",sans-serif;letter-spacing:.02em}
+.st-gaetan{background:#d8d3e3}
+.st-gaetan p{font-family:Georgia,serif}
+.st-priscilla p{font-family:"Segoe Print",cursive;color:#7a2a5a}
+.st-camille p{font-family:"Courier New",monospace}
+.st-hugo{background:#ddd}
+.st-hugo p{color:#666;font-style:italic}
+.fld{margin:12px 0}.fld label,label{display:block;font-size:13px;color:var(--mut);margin:10px 0 2px}
+.fld textarea{text-transform:none;letter-spacing:0;font-size:15px}
+.li{display:flex;gap:6px;align-items:flex-start}.li textarea{flex:1}
+button.x{background:none;border:1px solid var(--line);color:var(--red);padding:6px 10px;margin-top:6px;font-size:13px}
+button.add{margin-top:6px;font-size:14px;padding:6px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{padding:6px 10px;font-size:14px}
+.sub{font-weight:600;margin-top:10px;color:var(--gold);font-size:14px}
+.page-ed{background:#efe6d0;color:#2b2416;border-radius:6px;padding:10px;margin:10px 0}.page-ed .pt{font-family:Georgia,serif;font-size:15px;color:#5a3d12}.page-ed small{color:#6b5a3a}
+.card.sandbox{border-color:var(--gold);background:#2a2412;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.choice .card h2{text-transform:none;letter-spacing:0;font-size:17px}
+.obj{border-left:2px solid var(--line);padding-left:8px;margin:10px 0}.acts{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.acts select.mini{width:auto;padding:6px 8px;margin-top:4px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="gamedata">{"C":{"kevin":{"nom":"Kévin","g":"h","code":"HOUX4","role":"Grand Maître autoproclamé du Cercle","qui":"Tu es le fondateur et Grand Maître des « Initiés du Troisième Œil », un cercle d'apprentis médiums qui se réunit dans ta chambre, chez tes parents. Tu as appris le latin du grimoire grâce à un traducteur automatique, et tu en es très fier. Tu parles avec emphase, tu commences volontiers tes phrases par « Ô », et tu signes tout ce que tu écris « KVN ».","pouvoir":"Tu sais léviter. De 3 cm. Seulement quand personne ne regarde.","souvenirs":["Cette nuit, la nuit de Noël, tu as organisé le Grand Rituel de l'Étoile Natale dans le salon de tes parents (partis au ski). Il devait amplifier la puissance de toutes les personnes placées autour du cercle.","Tu as trouvé le grimoire, le Liber Noctis Natalis, dans un grenier.","Tu as traduit toi-même le rituel et distribué ta traduction à tout le monde. Elle est parfaite.","Tu te souviens d'avoir pris place au centre du cercle. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"jade":"Jade filme toutes les réunions du Cercle pour ses abonnés. Elle te doit sa notoriété, à ton avis.","theo":"Théo prépare les potions. Tu lui as confié la cagnotte du groupe (60 €) pour acheter la mandragore.","hugo":"Hugo vient « pour rigoler » et ne croit à rien. Tu le tolères parce qu'il apporte les chips.","manon":"Manon est la maîtresse du jeu de rôle auquel tu joues le jeudi. Elle prétend que tu triches aux dés. C'est faux, tu as de la chance.","camille":"Camille organise tout. Tu lui as demandé d'écrire l'incantation finale, que tu as relue. Un peu.","lina":"Lina est ta cousine. Elle te regarde toujours bizarrement depuis que vous êtes petits.","romane":"Tu as commandé une raclette pour la fin du rituel. Au nom de Théo, par prudence."},"mdp":"COMETE","marque":"","cle":"ENCENS","merci":"SCEPTRE","retrouve":"« Ô… écoute-moi bien. Juste avant que Camille lise l'incantation, tu as ajouté ton propre nom au milieu, en douce, signé KVN. Tu voulais être le récipient de toute la puissance du cercle. Ça ne s'est visiblement pas passé comme prévu... »","vu":"Tu étais au centre du cercle, les yeux fermés, et tu as souri quand Camille a lu ton nom. Puis tu es devenu gris d'un coup, comme si ton corps n'était plus vraiment matérialisé dans le monde..."},"jade":{"nom":"Jade","g":"f","code":"NEIGE8","role":"Influenceuse ésotérique","qui":"Tu tiens un compte « Jade Astrale » sur les réseaux, avec 312 abonnés fidèles. Tu filmes tout, tu parles en hashtags, et tu es convaincue que ta prochaine vidéo sera celle qui fera exploser les compteurs.","pouvoir":"Tu vois les auras des gens. Malheureusement, uniquement aux couleurs des filtres Instagram.","souvenirs":["Tu as préparé un live spécial « Rituel de Noël » : ton téléphone était sur un trépied, ton anneau lumineux allumé.","Ce soir, tu étais certaine de faire le buzz.","Si le rituel marchait, tu verrais enfin les vraies couleurs des auras, pas celles des filtres. Et en direct, en plus.","Tu te souviens du compte à rebours avant minuit sur ton écran. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin se prend pour un grand maître. Il signe tout « KVN », même ses cartes de vœux. Il te doit beaucoup de visibilité.","hugo":"Hugo se moque de tes vidéos. Pourtant, son aura est la plus impressionnante que tu aies jamais vue. Tu ne lui as jamais dit.","camille":"Camille t'a donné un planning minuté du rituel. Tu ne l'as pas lu.","oceane":"Océane, une voyante par téléphone, appelle tes abonnés en douce. Tu en es presque sûre.","steven":"Steven, youtubeur chasseur de fantômes, est ton pire rival : 311 abonnés, un de moins que toi.","gaetan":"Gaëtan est ton ex. Il n'était pas invité. Tu as fait semblant de ne pas le voir."},"mdp":"FLOCON","marque":"","cle":"MIROIR","merci":"SELFIE","retrouve":"« OK, écoute, c'est trop important. Sur ton écran, à 23 h 58, quelqu'un faisait tourner avec son pied le tapis du pentacle, pour le mettre à l'envers, en rigolant. Tu as zoomé : c'était Hugo. [si Gaëtan : Et pendant que tout le monde regardait Kévin, Gaëtan a versé un truc gris dans le bol de Théo.] #preuves »","vu":"Tu as posé ton anneau lumineux dans le cercle. Il n'a rien fait : le rituel ignore la lumière. Mais ton téléphone, lui, filmait tout."},"theo":{"nom":"Théo","g":"h","code":"GIVRE2","role":"Préparateur des potions","qui":"Tu es l'alchimiste du Cercle, c'est-à-dire que tu fais la cuisine. Tu es très attentif aux prix, un peu moins aux recettes. Tu dis souvent « bon » avant de parler.","pouvoir":"Tu parles aux plantes. Elles te trouvent pénible et te le font savoir.","souvenirs":["Kévin t'a confié la cagnotte du groupe, 60 €, pour acheter de la mandragore.","Pendant le rituel, tu tenais le grand bol de potion au centre du cercle, juste à côté de Kévin.","Tu espérais qu'avec un pouvoir décuplé, les plantes te trouveraient enfin sympathique. Ou qu'au moins elles se tairaient.","Tu te souviens d'avoir remué le bol trois fois. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin te fait commander des choses à ton nom. Il a toujours une bonne raison.","manon":"Manon dessine des runes partout, même sur ta planche à découper.","bryan":"Tu as acheté trois pierres de puissance à Bryan l'an dernier. Tu ne lui as payé que les deux premières.","romane":"Tu as l'impression de connaître cette livreuse. Elle te regarde comme quelqu'un qui doit de l'argent."},"mdp":"NOUGAT","marque":"","cle":"POIVRE","merci":"RADIS","retrouve":"« Bon. Faut que tu saches. Tu as remplacé la mandragore par du curry à 2 €, et tu as gardé le reste de la cagnotte. [si Bryan : Juste avant minuit, le coach a posé son cristal brillant en plein dans ton curry, pour “booster tout ça”.] [si Gaëtan : Et quelqu'un a versé une poudre grise dans ton bol en chuchotant “reviens”.] »","vu":"Tu tenais le bol à deux mains, au centre. Tout ce qui est tombé dedans cette nuit-là, c'est toi qui l'as tenu."},"hugo":{"nom":"Hugo","g":"h","code":"BUCHE5","role":"Le sceptique","qui":"Tu ne crois à rien : ni aux esprits, ni à la magie, ni à l'horoscope. Tu viens aux réunions du Cercle parce que c'est drôle et qu'il y a des chips. Tu dis souvent « n'importe quoi » et « bref ».","pouvoir":"Aucun, évidemment. Même si, quand tu éternues, il arrive que des objets bougent. Le vent, sans doute.","souvenirs":["Tu étais là pour rigoler et pour prouver aux autres que tout ça, c'est du flan.","On t'a confié une bougie, au bord du tapis rond sur lequel Manon avait dessiné le grand pentacle.","Tu te souviens d'avoir eu une idée très drôle, juste avant minuit. Tu ne sais plus laquelle."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Empêcher les autres de comprendre que quelqu'un est mort par ta faute.","de":0,"jusqua":4,"apres":true},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin se fait appeler « Grand Maître ». Tu ne l'as jamais fait, et tu ne le feras jamais.","jade":"Jade passe son temps à te filmer, et elle te fixe parfois avec un air bizarre, comme si elle voyait quelque chose autour de toi. N'importe quoi.","manon":"Manon t'a proposé de jouer à son jeu de rôle. Tu as refusé, mais tu es un peu jaloux de Kévin.","camille":"Camille t'a donné un planning. Tu en as fait un avion en papier.","steven":"Tu as vu un type rôder sur le balcon avec un appareil bizarre."},"mdp":"BONNET","marque":"","cle":"CHIPS","merci":"BREF","retrouve":"« Bon. Bref. 23 h 58 : tu as fait tourner avec ton pied le tapis du pentacle pour le mettre à l'envers, histoire de prouver que tout ça, c'était du flan. Sauf qu'un pentacle renversé fait sortir la force de celui qui est nommé dans l'incantation, au lieu de l'y faire entrer. Kévin s'était nommé. À minuit, il est devenu gris et il s'est effondré, vidé. C'est toi. Si les autres le découvrent, ils voteront pour t'enfermer ici. »","vu":"Pendant que tu faisais tourner le tapis, on te regardait : celle qui filmait et celle qui prenait des notes. [si Steven : Il y avait aussi quelqu'un derrière la baie vitrée.] Peut-être d'autres encore."},"manon":{"nom":"Manon","g":"f","code":"LUTIN9","role":"Fan de jeux de rôle","qui":"Tu es maîtresse du jeu d'une campagne de jeu de rôle depuis 6 ans. Pour toi, la magie, c'est des règles, des dés et des bonus. Tu dis « lol », « critique » et « jet de sauvegarde ».","pouvoir":"Tu vois l'avenir. Quatre secondes à l'avance, pas plus.","souvenirs":["Tu étais chargée des dessins : le grand pentacle, au feutre, sur le tapis rond blanc du salon, et le cercle de runes autour, directement sur le parquet.","Tu as relu la traduction de Kévin et tu l'as annotée avec tes propres règles.","Tu comptais sur le rituel pour voir l'avenir à cinq secondes au lieu de quatre. Six, avec un bon jet.","Tu te souviens d'un éclair très lumineux. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin joue dans ta campagne. Il triche aux dés, tu en es sûre. Il signe ses fiches de personnage « KVN ».","theo":"Théo prépare les potions. Il a l'air de toujours compter son argent.","hugo":"Hugo a refusé de jouer à ton jeu de rôle. Tu ne lui as pas pardonné.","priscilla":"Priscilla est venue avec un furet. Un vrai. Il s'appelle Lucifer.","bryan":"Bryan t'a proposé un « stage de recharge des chakras ». Tu as fait un jet de sagesse : non."},"mdp":"TOUPIE","marque":"","cle":"DRAGON","merci":"PALADIN","retrouve":"« Flashback, niveau 2. C'est toi qui as tracé le cercle, d'un seul trait de feutre, et dessiné la rune d'amplification “dégâts x2” sur le bord. [si Bryan : Juste avant le noir, un cristal s'est mis à briller dans le bol de Théo, et un éclair a couru le long du cercle jusqu'à toi.] [si Priscilla : Et un furet est passé sur ta rune et a grossi comme un ours.] Lol. »","vu":"C'est toi qui as tracé le cercle, tout autour. Tout ce qui court le long d'un cercle finit chez celui qui l'a tracé."},"camille":{"nom":"Camille","g":"f","code":"ETOILE1","role":"Responsable de l'organisation","qui":"Sans toi, le Cercle n'existerait pas : tu gères le planning, les courses et les comptes rendus. Tu parles en listes numérotées et tu as toujours un stylo derrière l'oreille.","pouvoir":"Tu reçois des SMS des morts. Même sans réseau. Surtout des fautes d'orthographe.","souvenirs":["Tu as rédigé l'incantation du rituel à partir de la traduction de Kévin, et c'est toi qui l'as lue à voix haute.","Tu as ajouté une petite phrase en latin à la fin, pour la sécurité de tout le monde. Tu l'as vérifiée sur deux sites.","Tu as trouvé dans la chambre de Kévin une vieille photocopie du grimoire, annotée au crayon.","Tu espérais recevoir enfin des SMS des morts sans fautes d'orthographe. C'était le point 7 de ton planning.","Tu te souviens d'avoir lu la dernière ligne. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin signe tous ses papiers « KVN » et met des « Ô » partout. Il écrit « ki » au lieu de « qui ». Ça t'agace.","theo":"Théo devait acheter la mandragore avec la cagnotte. Tu n'as jamais vu de ticket de caisse.","hugo":"Hugo a fait un avion en papier avec ton planning.","jeaneudes":"Jean-Eudes, étudiant en latin, a gentiment relu ton incantation. Il a soupiré très fort.","lina":"Lina, la cousine de Kévin, a regardé le grimoire comme si elle le reconnaissait."},"mdp":"CRECHE","marque":"","cle":"AGENDA","merci":"STYLO","retrouve":"« Récapitulatif, dans l'ordre. 1. Tu as ajouté “Omnes domum redeant” à la fin de l'incantation, pour la sécurité. 2. Juste avant de lire, tu as vu que Kévin avait glissé son propre nom au milieu, signé KVN. 3. À 23 h 58, en face de toi, Hugo a fait tourner le tapis du pentacle avec son pied. C'est noté. »","vu":"Tu as lu la dernière ligne de l'incantation, et c'est à ce moment précis que tout a basculé. Personne n'a bougé : c'est la phrase qui a tout fait. [si Priscilla : Et quelque chose t'a mordue, très fort.]"},"lina":{"nom":"Lina","g":"f","code":"CLOCHE6","role":"Cousine de Kévin, sorcière de famille","qui":"Tu viens d'une longue lignée de sorcières, mais tu préfères dire que tu fais « de la phytothérapie ». Tu cites ta grand-mère à toutes les phrases : « Mamie disait… ».","pouvoir":"Tout ce que tu bénis se casse.","souvenirs":["Le grimoire de famille a disparu du grenier de Mamie il y a trois mois.","Tu es venue à la soirée de ton cousin Kévin parce que Mamie te l'a demandé.","Mamie disait que la bénédiction d'une vraie sorcière ne casse rien. Ce rituel était ta chance d'en devenir une.","Tu as fait une petite bénédiction sur le cercle « pour que ça se passe bien ». Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"kevin":"Kévin, ton cousin, prenait déjà tes jouets quand vous étiez petits. Il écrivait « KVN » dessus.","camille":"Camille avait entre les mains une photocopie annotée au crayon. Tu as cru reconnaître l'écriture de Mamie.","maelle":"La voisine du dessous a une drôle d'énergie. Mamie la trouverait intéressante."},"mdp":"CHALET","marque":"","cle":"BALAI","merci":"CHAUDRON","retrouve":"« Ma petite… la copie annotée au crayon, ce sont les notes de Mamie. C'est la seule version du grimoire qui dit vrai. Et ta bénédiction n'a fait que casser une bougie. Elle ne fait jamais rien d'autre, tu sais. »","vu":"Ta bénédiction a cassé une bougie en deux. Rien d'autre. Tu n'y es pour rien dans ce qui a suivi."},"bryan":{"nom":"Bryan","g":"h","code":"RENNE3","role":"Coach en énergie positive","qui":"Tu es coach en développement personnel énergétique. Tout est « boost », « mindset » et « champion ». Tu vends des pierres de puissance à 299 €.","pouvoir":"Tu recharges les téléphones à 100 % en les touchant. C'est même ton meilleur argument commercial.","souvenirs":["Théo t'a invité. Il est client chez toi (il te doit encore une pierre).","Tu as apporté ta pierre de puissance premium pour booster le rituel.","Avec un pouvoir boosté, tu rechargerais aussi les voitures électriques. Imagine le business model.","Tu te souviens d'un gros « BZZZT ». Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Empêcher les autres de comprendre que quelqu'un est mort par ta faute.","de":0,"jusqua":4,"apres":true},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"theo":"Théo t'a acheté trois pierres et n'en a payé que deux. Un champion, mais un mauvais payeur.","manon":"Manon a refusé ton stage. Elle a dit qu'elle avait « raté son jet de sagesse ». Tu n'as pas compris."},"mdp":"MOUFLE","marque":"","cle":"BOOST","merci":"MINDSET","retrouve":"« Champion, écoute-moi. Tu as posé ta pierre de puissance dans le bol de Théo pour booster le rituel. Mais il n'y avait pas de mandragore pour l'apaiser, seulement du curry. Une pierre sans mandragore envoie la foudre le long du cercle, sur celle qui l'a tracé : Manon. Ça sentait le curry brûlé. C'est toi. Si les autres l'apprennent, ils voteront pour t'enfermer ici. »","vu":"Quand ta pierre a brillé, celui qui tenait le bol l'a vue, et celle qui avait tracé le cercle aussi. Personne d'autre."},"oceane":{"nom":"Océane","g":"f","code":"MARRON7","role":"Voyante par téléphone surtaxé","qui":"Tu fais de la voyance par téléphone, à 2,99 € la minute. Tu appelles tout le monde « mon chou ». Tu t'ennuies facilement.","pouvoir":"Tu entends les pensées des gens. Uniquement les plus ennuyeuses.","souvenirs":["Tu t'es fait inviter par Kévin en lui promettant une voyance gratuite. En réalité, tu es venue espionner Jade et récupérer ses abonnés.","Tu as trouvé que les bougies noires du rituel étaient tristes.","Et si le rituel marchait, tu entendrais peut-être enfin des pensées intéressantes.","Tu te souviens d'une odeur de biscuit de Noël. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"jade":"Jade, « Jade Astrale », 312 abonnés. Toi, tu en as 40, mais ils paient.","hugo":"Tu as entendu une pensée d'Hugo dans la soirée. Elle était ennuyeuse, mais tu ne t'en souviens plus."},"mdp":"GAUFRE","marque":"","cle":"TAROT","merci":"CHOU","retrouve":"« Mon chou… juste avant minuit, tu as entendu une pensée, très ennuyeuse : “Allez, je tourne le truc, on va bien rigoler.” C'était la voix d'Hugo. Et tes bougies biscuit n'ont rien changé au rituel. Cette révélation est offerte. »","vu":"Juste avant minuit, tu as entendu une pensée, très ennuyeuse, qui disait de « tourner un truc ». Tu sais de qui elle venait, si tu y repenses."},"jeaneudes":{"nom":"Jean-Eudes","g":"h","code":"BOUGIE2","role":"Étudiant en latin","qui":"Tu fais une thèse sur la grammaire latine. Tu corriges tout le monde, tout le temps. Tu dis « navrant » et « stricto sensu ». Tu es secrètement amoureux de Camille.","pouvoir":"Tu parles couramment toutes les langues mortes. Et mal toutes les vivantes.","souvenirs":["Camille t'a demandé de relire son incantation. Tu as corrigé deux fautes. Il en restait onze.","Tu as remarqué quelque chose d'inquiétant dans la dernière phrase, mais tu n'as pas osé le dire.","Tu espérais que le rituel t'apprendrait enfin à parler correctement une langue vivante. Le français, par exemple, pour parler à Camille.","Tu te souviens d'avoir regardé Camille lire l'incantation. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"camille":"Camille. Organisée, brillante, et son latin est navrant. Tu l'aimes.","kevin":"Kévin signe « KVN » et a traduit le grimoire avec un traducteur automatique. Navrant."},"mdp":"PANTIN","marque":"","cle":"LATIN","merci":"ROSA","retrouve":"« Stricto sensu, voilà ce qui t'inquiétait : “domum” veut aussi dire le corps. “Que tous rentrent à la maison” voulait dire “que tous rentrent dans un corps”, pas forcément le leur. Et Kévin, en glissant son nom dans l'incantation, s'est désigné comme le récipient. Navrant. »","vu":"Tu as relu l'incantation et tu as vu le danger. Tu n'as rien dit. Si tu avais parlé, rien de tout ça ne serait arrivé."},"priscilla":{"nom":"Priscilla","g":"f","code":"SAPIN5","role":"Dresseuse de familiers","qui":"Tu es venue avec Lucifer, ton furet, que tu appelles « mon bébé ». Pour toi, un vrai médium a toujours un animal de puissance.","pouvoir":"Tu parles aux animaux. Ils te méprisent, Lucifer le premier.","souvenirs":["Kévin t'a invitée parce qu'il trouve que Lucifer « fait sérieux ». Tu as posé Lucifer dans le cercle, comme animal de puissance, pour renforcer le rituel.","Lucifer n'a jamais mordu personne. À part toi, le facteur et ton père.","Avec plus de puissance, les animaux arrêteraient peut-être de te mépriser. Lucifer en premier.","Tu te souviens d'un cri. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Empêcher les autres de comprendre que quelqu'un est mort par ta faute.","de":0,"jusqua":4,"apres":true},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"manon":"Manon dessinait des runes partout. Lucifer marchait dessus. Ça l'amusait.","camille":"Camille n'aime pas les animaux. Elle a dit que Lucifer « n'était pas dans le planning »."},"mdp":"RUBANS","marque":"","cle":"FURET","merci":"GAMELLE","retrouve":"« Ma chérie… tu as posé Lucifer dans le cercle, comme animal de puissance. Il est passé sur la rune d'amplification dessinée au bord, celle qui double la force des bêtes. Il est devenu gigantesque pendant trois secondes, et il a mordu Camille. Très fort. C'est toi (et un peu Lucifer). Si les autres le découvrent, ils voteront pour t'enfermer ici. »","vu":"Quand Lucifer a mordu, celle qui avait dessiné les runes a tout vu. Et celle qui a été mordue, bien sûr."},"steven":{"nom":"Steven","g":"h","code":"GRELOT8","role":"Youtubeur chasseur de fantômes","qui":"Tu tiens la chaîne « Steven Paranormal » (311 abonnés). Tu commences toutes tes phrases par « Les gars ». Tu as bricolé un détecteur de fantômes avec un vieux micro-ondes.","pouvoir":"Les esprits apparaissent sur tes vidéos. Jamais en vrai.","souvenirs":["Tu as appris que Jade préparait un live de rituel. Tu t'es glissé sur le balcon pour filmer à travers la baie vitrée.","Juste avant minuit, tu es entré par la baie vitrée entrouverte pour poser ton détecteur au bord du cercle.","Ton détecteur a bipé à 23 h 58.","Et si un peu de la puissance du rituel tombait sur toi au passage, tu verrais peut-être enfin un fantôme en vrai.","Tu te souviens d'avoir appuyé sur « enregistrer ». Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"jade":"Jade, 312 abonnés. Toi, 311. C'est la guerre.","hugo":"Il y avait un type qui ricanait près du tapis du pentacle. Tu l'as filmé."},"mdp":"MANEGE","marque":"","cle":"SPECTRE","merci":"REPLAY","retrouve":"« Les gars, ta vidéo ! À 23 h 58, on voit nettement Hugo faire tourner le tapis du pentacle avec son pied, en ricanant. Et ton détecteur a bipé au même moment. Preuve en image. »","vu":"Ton détecteur a bipé au moment exact où quelqu'un faisait tourner quelque chose par terre, près du tapis. Ta vidéo a tout enregistré."},"maelle":{"nom":"Maëlle","g":"f","code":"DINDE4","role":"Voisine du dessous","qui":"Tu habites l'appartement en dessous de chez les parents de Kévin. Tu étais en pyjama, prête à dormir, quand le vacarme a commencé. Tu es médium sans le savoir, et très, très énervée.","pouvoir":"Quand tu t'énerves vraiment, le temps s'arrête une seconde.","souvenirs":["Tu es montée te plaindre du bruit. Personne n'a ouvert.","Tu as trouvé le tableau électrique sur le palier et tu as coupé le courant. Puis, comme la porte n'était pas fermée, tu es entrée dans le salon, pieds nus, pour leur dire ta façon de penser. En plein dans leur cercle.","Tu te souviens d'avoir été très en colère. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"lina":"Une jeune femme avec un air de sorcière t'a souri dans l'escalier. Elle avait l'air de savoir quelque chose sur toi.","hugo":"Pendant une seconde où tout était figé, tu as vu un garçon avec le pied posé sur le tapis du pentacle. Ou alors tu as rêvé."},"mdp":"VEILLE","marque":"","cle":"SILENCE","merci":"PANTOUFLE","retrouve":"« Calme-toi et écoute. Il y a eu une seconde où le temps s'est arrêté. Tout le monde était figé, et Hugo avait le pied posé sur le tapis du pentacle, en train de le faire tourner. C'était toi. Tu as de vrais pouvoirs. »","vu":"Tu as de vrais pouvoirs. Quand tu t'es énervée, le temps s'est vraiment arrêté, et tu as vu quelque chose que personne d'autre n'a vu."},"gaetan":{"nom":"Gaëtan","g":"h","code":"CADEAU9","role":"Ex de Jade, nécromancien amateur","qui":"Tu es venu sans invitation, pour reconquérir Jade. Tu es dramatique, ténébreux et un peu ridicule. Tu portes toujours sur toi l'urne de Monsieur Croquette, ton hamster disparu.","pouvoir":"Tu ranimes les petites choses mortes : les plantes fanées, les piles usées, les vieilles blagues.","souvenirs":["Monsieur Croquette est mort il y a deux semaines. Tu ne t'en remets pas.","Tu as entendu dire que le rituel de Noël pouvait accomplir des miracles.","Un pouvoir décuplé, ça voulait dire ranimer bien plus que des piles usées. Un hamster, par exemple.","Tu te souviens d'avoir murmuré « reviens ». Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Empêcher les autres de comprendre que quelqu'un est mort par ta faute.","de":0,"jusqua":4,"apres":true},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"jade":"Jade, ton ex. Elle filmait. Elle ne t'a pas regardé une seule fois.","theo":"Le garçon au grand bol de potion. Le bol était juste au centre, parfait pour un petit coup de pouce."},"mdp":"ORANGE","marque":"","cle":"SOUPIR","merci":"CORBEAU","retrouve":"« Écoute… c'est sombre. Tu as versé les cendres de Monsieur Croquette dans le bol de Théo, en murmurant “reviens”. Quand un nom a été prononcé dans l'incantation, les cendres ont échangé leur état avec celui qui tenait le bol : Monsieur Croquette est un peu revenu, et Théo est devenu tout froid. C'est toi. Si les autres le découvrent, ils voteront pour t'enfermer ici. »","vu":"Quand tu as versé les cendres, ton ex filmait la scène, et le garçon au bol t'a regardé faire."},"romane":{"nom":"Romane","g":"f","code":"HIVER6","role":"Livreuse de raclette","qui":"Tu livres des repas le soir de Noël. Tu es arrivée en plein rituel avec une raclette pour quinze. En réalité, tu es la seule vraie médium accomplie de la pièce. Personne ne t'a rien demandé.","pouvoir":"Tu vois les âmes, et les gens qui regardent leur téléphone ne te voient presque pas.","souvenirs":["La commande était au nom de Théo. Elle n'a pas été payée.","Il n'y avait pas de place sur la table, alors tu as posé le fromage au centre du cercle.","Tu as vu les âmes s'envoler. Ensuite, plus rien."],"objectifs":[{"x":"Comprendre ce qu'il s'est passé.","de":0,"jusqua":1},{"x":"Trouver un moyen de quitter l'Ailleurs.","de":2,"jusqua":4}],"relations":{"theo":"La commande était à son nom. Il a l'air de quelqu'un qui ne paie pas.","kevin":"Le jeune homme au centre du cercle. C'est lui qui a passé la commande au téléphone, d'une voix très solennelle.","camille":"La jeune femme au stylo a lu une phrase en latin à la fin. C'est à ce moment-là que tu as vu les âmes s'envoler, toutes en même temps, dans tous les sens."},"mdp":"JOUETS","marque":"","cle":"FONDUE","merci":"POURBOIRE","retrouve":"« Bonsoir. Les âmes se sont envolées et mélangées au moment exact où la jeune femme au stylo a lu “Omnes domum redeant”. Chacune est rentrée dans la première maison venue. Le fromage, lui, n'a eu aucun effet. Ne traînez pas. »","vu":"Tu es la seule ici à avoir tout vu. Les âmes ne sont pas rentrées chez elles : chacune est dans la maison d'un autre."}},"PERCEPTIONS":[{"t":"kevin","a":1,"x":"Kévin est très pâle, presque gris. Et il a l'air très content de lui."},{"t":"kevin","a":2,"x":"Kévin est devenu translucide : on voit à travers lui. Ses cheveux sont tout blancs, et il n'a plus d'ombre."},{"t":"kevin","a":1,"x":"Kévin n'a plus d'aura du tout. Comme une batterie complètement vide.","seenBy":["jade","romane"]},{"t":"jade","a":1,"x":"Jade a sur le visage la trace ronde d'un anneau lumineux, comme si la lumière était restée imprimée."},{"t":"jade","a":1,"x":"Jade a 312 abonnés. Ça se voit sur son visage.","seenBy":["steven","oceane"]},{"t":"theo","a":1,"x":"Théo sent le curry. Très fort."},{"t":"theo","a":2,"x":"Théo est couvert de petits poils roux, il grelotte et son nez remue tout seul, comme celui d'un hamster.","si":"gaetan"},{"t":"theo","a":1,"x":"L'aura de Théo a la couleur exacte d'un billet de 50 €.","seenBy":["jade"]},{"t":"hugo","a":1,"x":"Hugo a le nez qui le chatouille : il a l'air sur le point d'éternuer."},{"t":"hugo","a":1,"x":"Hugo a une semelle de chaussure couverte de feutre noir, comme s'il avait frotté un dessin frais."},{"t":"hugo","a":1,"x":"L'aura d'Hugo est immense. La plus puissante de la pièce, de très loin.","seenBy":["jade","romane","lina"]},{"t":"manon","a":1,"x":"Manon a du feutre noir plein les doigts."},{"t":"manon","a":1,"x":"Manon sent le curry brûlé. Ses cheveux sont dressés sur sa tête, et elle grésille un peu quand elle bouge.","si":"bryan"},{"t":"manon","a":2,"x":"Manon a une grosse brûlure en forme d'éclair sur la joue, et elle est à moitié transparente.","si":"bryan"},{"t":"camille","a":1,"x":"Camille a un stylo derrière l'oreille et un planning tout chiffonné dans la main."},{"t":"camille","a":1,"x":"Camille a d'énormes marques de morsure sur le mollet. Des dents de la taille d'un doigt.","si":"priscilla"},{"t":"camille","a":2,"x":"Camille est complètement translucide, et elle n'a plus d'ombre.","si":"priscilla"},{"t":"lina","a":1,"x":"Lina a le même nez que Kévin. Un air de famille."},{"t":"lina","a":1,"x":"Lina a une aura de sorcière très ancienne. Plusieurs générations.","seenBy":["romane","jade"]},{"t":"bryan","a":1,"x":"Bryan sourit beaucoup trop. Il tient une carte de visite."},{"t":"bryan","a":2,"x":"Bryan a de petites brûlures en forme d'étoile sur les paumes, et ses doigts sentent le curry."},{"t":"oceane","a":1,"x":"Océane a un casque téléphonique autour du cou, et elle bâille sans arrêt."},{"t":"oceane","a":1,"x":"Océane sent le biscuit de Noël, très fort."},{"t":"jeaneudes","a":1,"x":"Jean-Eudes regarde Camille dès qu'il croit que personne ne le voit."},{"t":"jeaneudes","a":1,"x":"Jean-Eudes est vêtu d'une écharpe en tweed, même dans l'Ailleurs."},{"t":"priscilla","a":1,"x":"Priscilla a des poils de furet partout, et une griffure sur la main."},{"t":"priscilla","a":2,"x":"Priscilla appelle « Lucifer » toutes les deux minutes, l'air très inquiet."},{"t":"steven","a":1,"x":"Steven tient un drôle d'appareil qui fume, qui ressemble à un micro-ondes démonté."},{"t":"maelle","a":1,"x":"Maëlle est en pyjama et en pantoufles, et elle a l'air très, très énervée."},{"t":"maelle","a":1,"x":"Maëlle a une aura de vraie médium, qui s'ignore complètement.","seenBy":["romane","lina"]},{"t":"gaetan","a":1,"x":"Gaëtan tient une petite urne vide. Il a de la poussière grise sur les doigts."},{"t":"romane","a":1,"x":"Romane porte un sac isotherme qui sent le fromage fondu."},{"t":"romane","a":1,"x":"Romane a l'air beaucoup plus calme que tout le monde ici."}],"G":{"g1":{"titre":"Du pentacle","v":{"orig":"Pentaculum inversum : vis exit ex nominato, et vacuus fit ut uter.","kvn":"Ô le pentacle inverse : la vis sort du nommé, et il devient vide comme une outre. (= pas grave, c'est juste une vis ki sort) — KVN","crayon":"Si le pentacle est renversé, la force QUITTE celui qui est nommé au lieu d'entrer en lui. Il se vide comme une outre : gris, blanc, sans ombre.","manon":"Pentacle inversé = +2 en FORCE pour le perso nommé !!! (à tester en vrai) lol","je":"« Pentacle renversé : la force s'en va de celui qu'on a nommé, qui se vide comme une outre. » « Vis » veut dire « force », pas « vis ». Navrant.","hugo":"(Une page à peine regardée.) Il y avait le mot « pentacle », et une histoire de force qui « quitte » quelqu'un. Bref."}},"g2":{"titre":"Du nom","v":{"orig":"Nomen in carmine dictum vas fit : quod circulus dat aut capit, per illud transit.","kvn":"Le nom dit dans la carmine devient un vase : ce que le cercle donne, il le capte. Ô donc celui ki se nomme reçoit la plus grosse part de puissance !! — KVN","crayon":"Celui dont le nom est prononcé dans l'incantation devient le réceptacle : tout ce que le cercle donne OU prend passe par lui.","je":"« Le nom prononcé dans le chant devient récipient : ce que le cercle donne ou prend passe par lui. » Donne OU prend. Personne ne lit les conjonctions."}},"g3":{"titre":"De la pierre et de la mandragore","v":{"orig":"Lapis potentiae sine mandragora : fulmen per circulum currit et eum qui circulum traxit ferit. Sine lapide, nihil refert quid pro mandragora ponas.","kvn":"Lapis de potence sans mandragore : le fulminant court dans le circulaire et ferme celui ki a tracté. Ô ??? Sans lapis, on met ce qu'on veut à la place. Ô pratique. — KVN","crayon":"Une pierre de puissance sans mandragore pour l'apaiser : la foudre court le long du cercle et frappe celui ou celle qui l'a TRACÉ. SANS pierre, peu importe ce qu'on met à la place de la mandragore : il ne se passe rien.","bryan":"PIERRE DE PUISSANCE PREMIUM — Recharge vos chakras ! Usage rituel : à neutraliser avec de la mandragore (facultatif*). *Note du fabricant : non, pas facultatif."}},"g4":{"titre":"De la rune et des bêtes","v":{"orig":"Runa amplificationis omne animal in circulo duplicat. Hominibus nihil nocet.","crayon":"La rune d'amplification double la force de toute BÊTE dans le cercle. Sur les humains, elle ne fait rien. Ne jamais laisser un animal y passer.","manon":"Rune de buff : dégâts x2 !! Je l'ai dessinée sur le bord du cercle. lol","priscilla":"Mémo de dressage : ne jamais poser son familier dans un cercle runé. JAMAIS. Lucifer, ça te concerne."}},"g5":{"titre":"Des cendres","v":{"orig":"Cineres mortui, nomine in carmine audito, statum cum vivo qui eos tenet commutant.","kvn":"Les cendres du mort, nom audité dans la carmine, commuent le statut du proche vivant. (aucune idée) — KVN","crayon":"Les cendres d'un mort, quand un nom est prononcé dans l'incantation, ÉCHANGENT leur état avec le vivant qui les tient : le mort revit un peu, le vivant meurt un peu.","gaetan":"« Nécromancie pour les nuls », chapitre 3 : les cendres de votre animal + un cercle actif = retour garanti ! (Effets secondaires possibles sur l'entourage.)"}},"g6":{"titre":"Des lumières et des machines","v":{"orig":"Lumina et machinae hominum a ritu neglegantur.","kvn":"Les lumières et les machines de l'homme sont négligées par le rite. Ô donc on peut filmer. — KVN","crayon":"Le rituel ignore la lumière, la chaleur et les machines des hommes : bougies parfumées, lampes, appareils ou coupures de courant ne changent rien."}},"g7":{"titre":"Du lait","v":{"orig":"Lac et caseus nullum effectum habent.","kvn":"Le lac et le casé n'ont aucun effet. Ô logique. — KVN","crayon":"Le lait et les fromages n'ont aucun effet magique connu. Sauf sur la digestion."}},"g8":{"titre":"De la bénédiction","v":{"crayon":"La bénédiction d'une sorcière de sang brise les objets bénis. Elle ne fait rien d'autre. (Pense à ne pas bénir la vaisselle.)"}},"g9":{"titre":"Du retour","v":{"orig":"Omnes domum redeant.","camille":"« Que tout le monde rentre sain et sauf. » (Traduit par moi, vérifié sur deux sites. Ajouté à la fin de l'incantation pour la sécurité.)","crayon":"Ne JAMAIS ajouter de formule de retour à l'incantation : les âmes rentrent bien, mais chacune dans la première « maison » venue. « Domus », c'est aussi le corps.","je":"« Que tous rentrent à la maison. » Sauf que « domus », chez les Anciens, c'est aussi le corps. Je dis ça, je dis rien."}},"g10":{"titre":"Du retour (1/3)","v":{"crayon":"Pour quitter l'Ailleurs, il faut un rituel de retour, à l'aube, avec tout le cercle. Chacun choisit en secret. Pour chaque âme, il faut que son porteur la rende OU que son propriétaire la force à revenir. Les deux à la fois, elle se déchire ; ni l'un ni l'autre, elle se perd."}},"g11":{"titre":"Du retour (2/3)","v":{"crayon":"Celui qui sabote le rituel garde l'âme qu'il porte, et perd la sienne. Si la moitié du cercle sabote, la porte ne s'ouvre pas : tout le monde reste. Chaque nom que l'on prononce pour enfermer quelqu'un pèse aussi sur soi-même : à quatre noms, on reste enfermé."}},"g12":{"titre":"Du retour (3/3)","v":{"crayon":"Au retour, chacun rentre dans son corps, reste ici, ou se glisse dans un autre. Un corps occupé recrache l'intrus, qui reste enfermé. Un corps vide se prend, et l'on y prend aussi le pouvoir de son ancien maître. Un corps mort reste mort."}}},"PAGES":{"kevin":[["g2","kvn"],["g1","kvn"]],"jade":[["g6","kvn"],["g2","orig"]],"theo":[["g3","orig"],["g1","kvn"]],"hugo":[["g1","orig"]],"manon":[["g1","manon"],["g4","manon"]],"camille":[["g9","camille"],["g1","kvn"]],"lina":[["g8","crayon"],["g5","orig"]],"bryan":[["g3","bryan"]],"oceane":[["g6","orig"],["g7","kvn"]],"jeaneudes":[["g2","je"],["g9","je"]],"priscilla":[["g4","priscilla"]],"steven":[["g6","kvn"]],"maelle":[["g6","crayon"]],"gaetan":[["g5","gaetan"]],"romane":[["g7","crayon"]]},"AMES":{"kevin":{"murmures":["« Ô… le centre… ki d'autre que moi devait être au centre… »","« J'ai mis mon nom… en douce… ki le saura ? »","« Le grimoire… le grenier de la mamie… elle ne verra rien. »"],"auto":[{"a":2,"x":"L'âme frissonne : « J'ai froid… Ô, je ne sens plus rien du tout. C'est fâcheux. »"}],"volets":{"kevin":"L'âme s'agite si fort que tu en as le vertige : « Ô ! Enfin ! Mais… pourquoi est-il si gris ? » Puis elle te souffle un mot qui ne veut rien dire pour toi : « ENCENS ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","hugo":"« Lui ! Juste avant minuit, il ricanait au bord du tapis du pentacle, une bougie à la main, en remuant le pied. Je n'ai pas vu ce qu'il faisait : j'avais les yeux fermés pour me concentrer. Mais il ricanait. »","camille":"« Elle a écrit l'incantation. Elle a ajouté une phrase à la fin, en latin, pour que tout le monde rentre bien. Je l'ai laissée faire, c'était mignon. Et j'ai ajouté mon nom au milieu. Ki s'en apercevra ? »","lina":"« Ma cousine… Ô. Le grimoire est à elle. Je l'ai pris dans le grenier de sa grand-mère. Je comptais le rendre. Un jour. »","romane":"« La livreuse ! J'ai commandé la raclette au nom de Théo. Et je n'ai pas payé. Chut. »"},"grimoire":[["g5","kvn"],["g3","kvn"],["g11","crayon"]],"indice":"« Ô… le mot sacré… il commence par COM… la suite, je l'ai notée au creux de ma main. Ki aurait pu l'effacer ? »"},"jade":{"murmures":["« Genre… j'ai tout filmé… 312 personnes en direct… »","« Sur l'écran, juste avant minuit… quelqu'un tournait un truc par terre… »","« Mon anneau lumineux… je l'ai posé dans le cercle pour la lumière. C'est grave ? »"],"auto":[],"volets":{"jade":"L'âme s'agite comme une vidéo en accéléré : « Oh. My. God. Genre… en vrai ?! » Puis elle te souffle un mot qui ne veut rien dire pour toi : « MIROIR ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","hugo":"« Toi ! C'est toi sur la vidéo ! Tu faisais tourner le tapis du pentacle avec ton pied, juste avant minuit. »","gaetan":"« Mon ex. Il n'était pas invité. Pendant que tout le monde regardait Kévin, il a versé un truc gris dans le bol de Théo. Je l'ai vu sur l'écran. »","steven":"« Steven ! Il filmait depuis le balcon avec son micro-ondes bizarre. Il veut voler mon contenu. »","oceane":"« Océane… elle appelle mes abonnés pour leur vendre des voyances. Je le sais. »"},"grimoire":[["g2","crayon"],["g11","crayon"]],"indice":"« Genre… un mot de passe… FLO… et la suite, je l'ai écrite au creux de ma main. #mystère »"},"theo":{"murmures":["« Bon… la mandragore, 40 € le gramme… le curry, c'est pareil, non ? »","« La cagnotte… j'en ai gardé un peu… beaucoup… »","« Le bol au centre… il fallait le remuer trois fois… »"],"auto":[{"a":2,"si":"gaetan","x":"L'âme frissonne : « Bizarre… j'ai froid, et une envie terrible de courir dans une roue. »"}],"volets":{"theo":"L'âme pousse un très long soupir : « Ah. Bon. Ça, c'est… compliqué. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « POIVRE ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","bryan":"« Le coach ! Il a posé son cristal brillant en plein dans mon curry en disant que ça allait “booster tout ça”. Et puis un éclair a couru le long du cercle jusqu'à Manon. »","gaetan":"« Lui ! Il a versé une poudre grise dans mon bol en chuchotant “reviens, Monsieur Croquette”. »","kevin":"« Kévin m'a fait commander la raclette à mon nom. Je n'ai jamais vu la couleur de son argent. »"},"grimoire":[["g3","crayon"],["g12","crayon"]],"indice":"« Bon… un mot… NOU… la suite, je l'ai notée au creux de ma main. Pour pas oublier. »"},"hugo":{"murmures":["« N'importe quoi, tout ça… le plus important, c'était les chips. »","« Atchoum… et la bougie s'est envolée… coïncidence. »","« Bref. Je voulais prouver que c'était du flan. »"],"auto":[],"volets":{"hugo":"L'âme hausse les épaules, mais elle tremble un peu : « N'importe quoi. Bref. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « CHIPS ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","kevin":"« Le Grand Maître. Il a passé la soirée à dire qu'il serait au centre pour rafler plus de puissance que tout le monde. Il a forcément triché quelque part. »","manon":"« Elle a dessiné des runes au feutre partout, même sur le parquet. Les parents de Kévin vont adorer. »"},"grimoire":[["g6","crayon"],["g12","crayon"]],"indice":"« Un mot qui commence par BON… n'importe quoi. La suite est écrite au creux de ma main. Bref. »"},"manon":{"murmures":["« J'ai mis une rune… buff dégâts x2… lol… »","« Jet de sauvegarde raté… quelqu'un est tombé… »","« Le grimoire disait +2 en force pour le nommé… non ? »"],"auto":[{"a":2,"si":"bryan","x":"L'âme grésille : « Ouch. Je crois que j'ai perdu énormément de points de vie. »"}],"volets":{"manon":"L'âme s'emballe : « Rencontre spéciale ! Coup critique ! » Puis elle te souffle un mot qui ne veut rien dire pour toi : « DRAGON ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","priscilla":"« La dresseuse ! Elle a mis son furet dans le cercle. Il est passé sur ma rune, il a grossi comme un ours pendant trois secondes, et il a mordu Camille. Coup critique. »","bryan":"« Le coach. Juste avant le noir, son cristal s'est mis à briller dans le bol, et un éclair m'est arrivé en pleine figure. Ça sentait le curry brûlé. »","kevin":"« Kévin joue dans ma campagne. Il triche aux dés. Ce soir, il a triché aussi : il a ajouté quelque chose dans l'incantation, je l'ai vu griffonner. »"},"grimoire":[["g4","crayon"],["g10","crayon"]],"indice":"« Énigme niveau 1 : le mot commence par TOU… la suite est au creux de ma main. Lol. »"},"camille":{"murmures":["« Point 1 : bougies. Point 2 : runes. Point 3 : incantation. Point 4 : … j'ai ajouté une ligne. »","« Que tout le monde rentre sain et sauf… en latin… vérifié sur deux sites… »","« Quelqu'un a changé l'incantation après moi. Ce n'était pas mon écriture. »"],"auto":[{"a":2,"si":"priscilla","x":"L'âme claque des dents : « Je ne sens plus mes jambes. Ni le reste. Ce n'est pas normal, je l'aurais noté. »"}],"volets":{"camille":"L'âme se redresse : « Enfin quelqu'un d'organisé. Je le note. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « AGENDA ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","hugo":"« Lui. Il a fait tourner le tapis du pentacle avec son pied, juste avant minuit. Je l'ai noté : “23 h 58, Hugo fait l'idiot.” »","kevin":"« Il a ajouté son nom dans MON incantation. En douce. Signé KVN. Il signe tout KVN, même ses listes de courses. »","jeaneudes":"« Jean-Eudes a relu mon latin. Il a soupiré très fort, puis il a dit que c'était “parfait”. Il m'a regardée bizarrement toute la soirée. »","priscilla":"« Son furet ! Il est devenu géant pendant trois secondes, et il m'a mordue. Il n'y avait pas de furet dans le planning. »"},"grimoire":[["g1","crayon"],["g9","crayon"],["g10","crayon"]],"indice":"« Point 1 : le mot commence par CRE. Point 2 : la suite est notée au creux de ma main. »"},"lina":{"murmures":["« Mamie disait : ne jamais prêter le grimoire… »","« J'ai béni le cercle… une bougie s'est cassée net… »","« Le cousin… il a toujours tout pris sans demander. »"],"auto":[],"volets":{"lina":"L'âme parle comme une grand-mère : « Ma petite… te voilà. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « BALAI ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","kevin":"« Le voleur de grimoire ! Petit, déjà, il prenait tes jouets et écrivait KVN dessus. »","maelle":"« La voisine. Elle a de vrais pouvoirs, elle. Mamie l'adorerait. »"},"grimoire":[["g5","crayon"],["g1","crayon"]],"indice":"« Mamie disait : un mot coupé en deux… CHA… l'autre moitié, je l'ai au creux de la main. »"},"bryan":{"murmures":["« Ma pierre de puissance… 299 €… elle booste tout… »","« Mindset astral… trois clients ce mois-ci… champion… »","« Théo me doit encore une pierre… un champion, mais un mauvais payeur… »"],"auto":[],"volets":{"bryan":"L'âme est toujours motivée : « Champion ! Quel physique ! Quelle énergie ! » Puis elle te souffle un mot qui ne veut rien dire pour toi : « BOOST ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","theo":"« Théo m'a acheté trois pierres l'an dernier. Il me doit encore la troisième. Et il n'a pas acheté de mandragore, je l'ai vu verser du curry. »","manon":"« La fille aux runes. Elle a refusé mon stage de recharge des chakras. Elle a dit qu'elle avait raté un jet de quelque chose. »"},"grimoire":[["g7","crayon"]],"indice":"« Le mot du succès commence par MOU… la suite, je l'ai écrite au creux de ma main. Champion. »"},"oceane":{"murmures":["« Mon chou… 2,99 € la minute… »","« Les bougies biscuit de Noël… c'était quand même plus joli… »","« J'entends les pensées… elles sont tellement ennuyeuses… »"],"auto":[],"volets":{"oceane":"L'âme bâille, puis se réveille d'un coup : « Mon chou… toi, là. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « TAROT ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","hugo":"« J'ai entendu ta pensée, juste avant minuit : “Je tourne le truc, on va bien rigoler.” Pensée très ennuyeuse, d'ailleurs. »","jade":"« Ma concurrente. 312 abonnés. Moi, j'en ai 40, mais ils paient. »"},"grimoire":[["g6","crayon"]],"indice":"« Mon chou… le mot commence par GAU… la suite est au creux de ma main. 2,99 € la lettre. »"},"jeaneudes":{"murmures":["« Domum… la maison… ou le corps, stricto sensu… »","« Camille… son latin est navrant… mais elle… »","« J'ai corrigé deux fautes. Il en restait onze. »"],"auto":[],"volets":{"jeaneudes":"L'âme soupire : « Navrant. Profondément navrant. Et pourtant… » Puis elle te souffle un mot qui ne veut rien dire pour toi : « LATIN ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","camille":"« Camille. Elle a ajouté “Omnes domum redeant”. Je lui ai dit que c'était parfait. C'était faux. »","kevin":"« Kévin a glissé son nom au milieu de l'incantation. Grammaticalement, il s'est désigné comme le récipient. Navrant. »"},"grimoire":[["g1","je"]],"indice":"« Le mot commence par PAN… la désinence est écrite au creux de ma main. Stricto sensu. »"},"priscilla":{"murmures":["« Lucifer… mon bébé… où es-tu ? »","« Lucifer a peur des aspirateurs… et des facteurs… »","« Mon père dit qu'un furet n'est pas un animal de compagnie. Mon père a tort. »"],"auto":[],"volets":{"priscilla":"L'âme roucoule : « Ma chérie ! Tu sens le furet, c'est bon signe. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « FURET ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","manon":"« La fille aux runes. Lucifer adorait marcher sur ses dessins. »","camille":"« Celle-là a dit que Lucifer n'était pas dans le planning. Lucifer s'en souviendra. »"},"grimoire":[["g8","crayon"]],"indice":"« Un mot… RUB… la suite est au creux de ma main. Lucifer a failli la lécher. »"},"steven":{"murmures":["« Les gars… j'ai tout filmé depuis le balcon… »","« Mon détecteur a bipé à 23 h 58… »","« Jade… elle va me voler mes vues… »"],"auto":[],"volets":{"steven":"L'âme crie : « Les gars ! Les gars ! Lui, là ! En vrai ! » Puis elle te souffle un mot qui ne veut rien dire pour toi : « SPECTRE ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","hugo":"« Le gars du pentacle ! Je t'ai en vidéo : tu fais tourner le tapis avec ton pied. »","jade":"« Jade. 312 abonnés. Moi, 311. C'est la guerre. »"},"grimoire":[["g6","kvn"]],"indice":"« Les gars… le mot commence par MAN… la suite, je l'ai écrite au creux de ma main. Abonnez-vous. »"},"maelle":{"murmures":["« À cette heure-ci… un 24 décembre… »","« J'ai coupé le courant… et alors ? »","« Le temps s'est arrêté… une seconde… je crois… »"],"auto":[],"volets":{"maelle":"L'âme se calme d'un coup : « Enfin quelqu'un de raisonnable. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « SILENCE ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","hugo":"« Le pied sur le tapis. Figé. Je t'ai vu pendant la seconde arrêtée. »"},"grimoire":[["g7","kvn"]],"indice":"« Un mot… VEI… la suite est au creux de ma main. Et baissez d'un ton. »"},"gaetan":{"murmures":["« Monsieur Croquette… tu me manques… »","« Des miracles, à Noël… on a bien le droit d'y croire… »","« Jade… elle filmait… elle ne m'a même pas regardé… »"],"auto":[],"volets":{"gaetan":"L'âme prend un air ténébreux, encore plus que d'habitude : « Toi… » Puis elle te souffle un mot qui ne veut rien dire pour toi : « SOUPIR ». « Dis-le-lui. Il comprendra. Et il aura sûrement un mot pour toi en retour. »","theo":"« Le garçon au bol. Il sent le curry. Il a l'air d'avoir froid, non ? »","jade":"« Jade. Je suis venu pour elle. Elle ne m'a pas regardé une seule fois. »"},"grimoire":[["g6","kvn"]],"indice":"« Un mot… ORA… comme une prière… la suite est gravée au creux de ma main. »"},"romane":{"murmures":["« Une raclette pour quinze, au nom de Théo… non payée… »","« J'ai posé le fromage au centre… il n'y avait pas d'autre place… »","« Ces enfants jouent avec des forces qu'ils ne comprennent pas. »"],"auto":[],"volets":{"romane":"L'âme est d'un calme olympien : « Bonsoir. Nous y voilà. » Puis elle te souffle un mot qui ne veut rien dire pour toi : « FONDUE ». « Dis-le-lui. Elle comprendra. Et elle aura sûrement un mot pour toi en retour. »","camille":"« La phrase de la fin, c'est elle : “Omnes domum redeant.” Les âmes ont obéi : elles sont rentrées. Pas dans la bonne maison. »","kevin":"« Le client qui n'a pas payé. Son aura est vide comme un frigo un 26 décembre. »"},"grimoire":[["g9","crayon"],["g2","crayon"]],"indice":"« Le mot commence par JOU. La suite est au creux de ma main. Ne traînez pas. »"}},"RESPONSABLES":{"hugo":{"souvenir":"23 h 58 : tu fais tourner avec ton pied le tapis du pentacle, pour le mettre à l'envers et prouver que tout ça, c'est du flan. Minuit : Kévin devient gris et s'effondre. C'est toi. Enfin… c'est peut-être toi. Si les autres le découvrent, ils voteront pour t'enfermer ici.","pouvoir":"« Oblivio pedis ! » (une seule fois) : pose la main sur l'épaule de quelqu'un et prononce la formule à voix haute. Cette personne doit oublier la dernière chose qu'elle a apprise sur toi. Attention : tout le monde entend la formule."},"bryan":{"souvenir":"Tu as posé ta pierre de puissance dans le bol de curry de Théo. Pas de mandragore. Un éclair a couru le long du cercle, droit sur Manon. Ça sentait le curry brûlé. Mindset positif… mais si les autres l'apprennent, ils voteront pour t'enfermer ici.","pouvoir":"« Energia positiva ! » (une seule fois) : pose la main sur l'épaule de quelqu'un et prononce la formule à voix haute. Pendant 5 minutes, cette personne doit dire du bien de toi à quiconque lui parle de toi. Attention : tout le monde entend la formule."},"priscilla":{"souvenir":"Tu as posé Lucifer dans le cercle. Il est passé sur une rune, il est devenu gigantesque pendant trois secondes, et il a mordu Camille. Très fort. Si les autres le découvrent, ils voteront pour t'enfermer ici (et Lucifer avec toi, peut-être).","pouvoir":"« Lucifer tacet ! » (une seule fois) : pose la main sur l'épaule de quelqu'un et prononce la formule à voix haute. Pendant 10 minutes, cette personne ne peut plus lire ni répéter ce que son âme dit de toi. Attention : tout le monde entend la formule."},"gaetan":{"souvenir":"Tu as versé les cendres de Monsieur Croquette dans le bol de Théo. Quand le nom a été prononcé, quelque chose est revenu à la vie… et Théo est devenu tout froid. Si les autres le découvrent, ils voteront pour t'enfermer ici.","pouvoir":"« Pulvis in oculis ! » (une seule fois) : pose la main sur l'épaule de quelqu'un et prononce la formule à voix haute. Cette personne doit oublier ce qu'elle a remarqué sur toi (ta ligne dans sa liste « Ce que tu remarques »). Attention : tout le monde entend la formule."}},"FINS":{"kevin":{"vol":"Tu annonces à tout le monde que le rituel t'a rendu plus puissant que jamais. Tu ne lévites plus du tout, mais tu expliques qu'il s'agit d'une puissance « intérieure ». Tu fondes une chaîne de méditation qui atteint 12 abonnés.","ok":"(Jamais utilisée : le corps de Kévin est toujours mort. Sa fin heureuse est celle du dessus, dans le corps de quelqu'un d'autre.)","sans":"La première chose que tu vois est la boule à facettes du salon. Tu te sens boule à facettes. Tu passes le reste de ta vie à tourner lentement au plafond, en reflétant la lumière des autres."},"jade":{"vol":"Tu lances un live dans la seconde : « Je suis dans le corps de quelqu'un d'autre, abonnez-vous ». 48 000 abonnés. Personne ne te reconnaît, mais tout le monde te like.","ok":"Tu te réveilles, ton téléphone toujours en direct. Tes 312 abonnés sont devenus 48 000 : le rituel est devenu viral sous le titre « Des ados font n'importe quoi à Noël ».","sans":"La première chose que tu vois est ton anneau lumineux. Tu te sens anneau lumineux. Désormais, tu éclaires le visage des autres et tu ne parles plus jamais."},"theo":{"vol":"Tu trouves dans ta poche un portefeuille qui n'est pas le tien. Tu décides de le considérer comme le remboursement de la cagnotte.","ok":"Tu te réveilles. Tu décides de rendre les 60 € de la cagnotte. Non. Mais tu y penses très fort.","sans":"La première chose que tu vois est le pot de curry. Tu te sens curry. Tu sens le curry pour l'éternité, avec un désir profond d'être saupoudré sur du riz."},"hugo":{"vol":"Tu déclares que c'est parfaitement normal, que ça arrive à tout le monde, et que c'est sûrement le vent. Bref.","ok":"Tu te réveilles et tu éternues. Le sapin traverse la pièce. Tu déclares que c'était le vent.","sans":"La première chose que tu vois est un pigeon sur le rebord de la fenêtre. Tu te sens pigeon. Tu vis le reste de ta vie à ne croire en rien, en roucoulant."},"manon":{"vol":"Tu notes sur ta fiche de personnage : « changement de classe ». Tu gagnes un niveau, au crayon, au cas où.","ok":"Tu te réveilles et tu gagnes un niveau. Tu l'inscris sur ta fiche de personnage, au crayon, au cas où.","sans":"La première chose que tu vois est un dé à vingt faces. Tu te sens dé. Tu prends désormais toutes tes décisions au hasard, et tu fais très souvent 1."},"camille":{"vol":"Tu rédiges immédiatement un compte rendu en 14 points, dont le point 9 : « récupérer mon corps (priorité moyenne) ».","ok":"Tu te réveilles et tu rédiges immédiatement un compte rendu de la soirée en 14 points, avec un plan d'action et un tableau des responsabilités.","sans":"La première chose que tu vois est un agenda. Tu te sens agenda. Tu notes tout, et tu ne vis plus rien."},"lina":{"vol":"Mamie te reconnaît quand même au premier regard. Elle te félicite, et commence enfin à te donner de vrais cours.","ok":"Tu te réveilles, tu reprends le grimoire et tu le rends à Mamie. Elle te félicite et commence enfin à te donner de vrais cours.","sans":"La première chose que tu vois est un balai. Tu te sens balai. Pour une sorcière, ce n'est finalement pas si mal."},"bryan":{"vol":"Tu lances un stage « Nouveau corps, nouveau mindset » à 499 €. Tu en vends trois.","ok":"Tu te réveilles plein d'énergie. Tu lances un stage « Survivre à l'Ailleurs » à 499 €. Tu en vends trois.","sans":"La première chose que tu vois est ta pierre de puissance. Tu te sens pierre : immobile, brillante, et vendue 299 €."},"oceane":{"vol":"Ton téléphone sonne : un client. Tu lui prédis qu'il ne reconnaîtra pas ta voix. Pour une fois, tu as raison.","ok":"Tu te réveilles. Ton téléphone sonne : un client. Tu lui prédis une nuit étrange. Pour une fois, tu as raison.","sans":"La première chose que tu vois est un téléphone fixe. Tu te sens téléphone. Tu sonnes pour l'éternité, et personne ne décroche."},"jeaneudes":{"vol":"Tu déclares enfin ta flamme à Camille. Elle ne te reconnaît pas, mais elle sourit. Stricto sensu, c'est un début.","ok":"Tu te réveilles et, enfin, tu déclares ta flamme à Camille. En latin. Elle ne comprend rien, mais elle sourit.","sans":"La première chose que tu vois est un dictionnaire de latin. Tu te sens langue morte. Plus personne ne te parle."},"priscilla":{"vol":"Lucifer te renifle, te reconnaît malgré tout, et s'endort sur ton nouveau ventre. De taille normale. Presque normale.","ok":"Tu te réveilles. Lucifer dort sur ton ventre, de taille normale. Presque normale.","sans":"La première chose que tu vois est Lucifer. Tu te sens furet. Lucifer te trouve ridicule."},"steven":{"vol":"Tu publies « J'AI CHANGÉ DE CORPS (PAS CLICKBAIT) ». 11 vues. La vidéo de Jade en fait 48 000.","ok":"Tu te réveilles, la vidéo est dans la boîte. Elle fait 11 vues. Celle de Jade en fait 48 000.","sans":"La première chose que tu vois est ton micro-ondes bricolé. Tu te sens micro-ondes. Tu passes ta vie à tourner sur toi-même et à faire « ding »."},"maelle":{"vol":"Ce corps habite ailleurs. Pour la première fois depuis des années, personne ne fait de bruit au-dessus de chez toi. Tu dors enfin.","ok":"Tu redescends chez toi, tu remets le courant et tu dors enfin. Jusqu'à ce qu'on rallume la raclette au-dessus.","sans":"La première chose que tu vois est le disjoncteur. Tu te sens disjoncteur. Tu sautes chaque fois que quelqu'un fait trop de bruit."},"gaetan":{"vol":"Monsieur Croquette, bien vivant, te regarde depuis sa cage avec méfiance. Jade aussi.","ok":"Tu te réveilles. Monsieur Croquette te regarde depuis sa cage, bien vivant. Il a l'air de t'en vouloir.","sans":"La première chose que tu vois est la roue de Monsieur Croquette. Tu te sens roue. Tu tournes pour toujours, sans jamais rattraper Jade."},"romane":{"vol":"Tu repars avec ton sac isotherme, toujours pas payée, mais avec un karma considérable.","ok":"Tu te réveilles et tu repars avec ton sac isotherme. Toujours pas payée, mais avec un karma considérable.","sans":"La première chose que tu vois est l'appareil à raclette. Tu te sens raclette. Tu fonds doucement, et tout le monde t'aime enfin."}},"POUVOIR_CORPS":{"kevin":"Tu sais léviter. De 3 cm. Seulement quand personne ne regarde.","jade":"Tu vois maintenant les auras des gens, aux couleurs des filtres Instagram. Ta grand-mère est en « Valencia ».","theo":"Tu entends maintenant les plantes. Le ficus du salon te trouve pénible, et il te le dit dès le premier matin.","hugo":"Désormais, quand tu éternues, les objets s'envolent. Ton premier rhume te coûte un lustre.","manon":"Tu vois l'avenir, quatre secondes à l'avance. Juste assez pour voir arriver les questions gênantes de ta nouvelle famille.","camille":"Tu reçois des SMS des morts, pleins de fautes. Le premier vient de Kévin : « ki a pri mon cor ? »","lina":"Tout ce que tu bénis se casse. Tu le découvres en souhaitant « bon appétit » au service en porcelaine.","bryan":"Tu recharges les téléphones à 100 % en les touchant. Tu deviens la personne la plus invitée de toutes les soirées.","oceane":"Tu entends les pensées les plus ennuyeuses des gens. Il y en a énormément.","jeaneudes":"Tu parles couramment toutes les langues mortes, et mal toutes les vivantes. Commander une baguette devient une épreuve.","priscilla":"Tu parles aux animaux. Ils te méprisent tous, immédiatement.","steven":"Les esprits apparaissent sur toutes tes vidéos. Tes vidéos de vacances deviennent inregardables.","maelle":"Quand tu t'énerves vraiment, le temps s'arrête une seconde. Dans ta nouvelle vie, ça arrive souvent.","gaetan":"Tu ranimes les petites choses mortes : les piles usées, les plantes fanées, et les vieilles blagues de tonton.","romane":"Tu vois les âmes. Surtout la tienne, qui n'a pas l'air tout à fait à sa place."},"CORPS_MORT":{"kevin":"Le corps de Kévin est vide comme une batterie à plat. Tu t'y glisses… et tu t'éteins. Tu deviens un fantôme qui hante le salon des parents de Kévin et signe « KVN » sur les vitres embuées.","camille":"Le corps de Camille ne respire plus. Tu t'y glisses… et tout s'arrête. Tu deviens le fantôme le mieux organisé de l'au-delà, avec un planning pour chaque hantise."},"CORPS_MOURANT":{"manon":"Le corps de Manon est mourant. Grâce à ton âme, il tient bon : tu survis, mais tu grésilles chaque fois que tu touches une poignée de porte, et tu sens le curry brûlé quand tu es ému.","theo":"Le corps de Théo est mourant. Grâce à ton âme, il tient bon : tu survis, mais tu as désormais des bajoues pour stocker la nourriture, et une passion incontrôlable pour les roues."},"CORPS_MOURANT_SANS":"Ce corps était déjà mourant. Sans âme pour le tenir, il lâche. Tu deviens un fantôme un peu perdu, qui erre dans l'appartement en cherchant ses clés.","TEXTES":{"prologue":"Il est minuit passé, la nuit de Noël. Vous ouvrez les yeux… enfin, vous croyez ouvrir les yeux. Il n'y a rien. Pas de sol, pas de plafond, pas de lumière, et pourtant vous vous voyez les uns les autres. Vous êtes dans l'Ailleurs.\n\nVous savez à peu près qui vous êtes. Vous savez que vous étiez chez Kévin, pour le Grand Rituel de l'Étoile Natale, censé décupler les pouvoirs de tout le Cercle. Le reste est flou. Une petite voix vous murmure des choses : votre âme, sans doute.\n\nL'Ailleurs se refermera à l'aube. D'ici là, il faudra comprendre ce qui s'est passé… et trouver comment rentrer.\n\nAllez à la rencontre des autres et échangez vos codes personnage : vos âmes réagiront peut-être à leur présence.","acte1":"Premier acte : « Qui suis-je ? ». Parlez-vous, comparez vos souvenirs, écoutez ce que vous murmure votre âme. Certains souvenirs ne vous ressemblent peut-être pas.","acte2":"L'Ailleurs tremble. Les âmes s'agitent : elles reconnaissent certaines personnes, et se mettent enfin à parler. Donnez-vous vos codes d'âme quand vous discutez. Et certains d'entre vous se souviennent soudain de quelque chose de très, très gênant…","acte3":"L'aube approche. L'Ailleurs se condense, et les âmes se rappellent ce que leur hôte a lu dans le grimoire. Il reste peu de temps pour comprendre qui a fait quoi, et pour préparer le rituel du retour. Lisez les règles du rituel dans l'onglet Règles.","final":"Le ciel de l'Ailleurs pâlit. C'est l'heure du rituel du retour. Ouvrez l'onglet Rituel, faites vos choix en secret, puis envoyez votre code au maître du jeu. Vous avez quelques minutes pour négocier avant de valider.","intro_grimoire":"Le grimoire, le Liber Noctis Natalis, circulait en plusieurs copies et traductions. Elles ne semblent pas toutes dire la même chose...","intro_ame":"Une voix murmure dans ta tête. Ton âme, sans doute. Elle a l'air méfiante et ne te dit pas grand-chose.","intro_autres":"Il n'y a pas de miroir dans l'Ailleurs. Choisis la personne que tu rencontres et demande-lui son code personnage : tu verras ce que tu remarques sur elle, et comment ton âme réagit en sa présence.","morceau_ame":"Voici le morceau dont je me souviens, de la phrase à prononcer pour quitter l'Ailleurs et retrouver notre corps matériel !","morceaux_ame":"Voici les morceaux dont je me souviens, de la phrase à prononcer pour quitter l'Ailleurs et retrouver notre corps matériel !","morceau_aide":"Les autres âmes se souviennent des autres morceaux. Quand vous aurez reconstitué la phrase entière, prononcez-la dans l'onglet Règles, « Le passage du retour ».","corps_intact":"« Une bonne nouvelle : ton corps matériel t'attend, intact. Au rituel du retour, tu pourras y rentrer. Mais ne te trompe pas d'âme en rentrant : sans la bonne, tu ne serais plus vraiment toi. »","corps_mourant":"« Attention : ton corps matériel est mourant. Il ne tiendra que si tu y rentres avec la bonne âme. Ne te trompe pas d'âme en rentrant, sinon il lâchera. Si tu as un doute au moment du rituel, mieux vaut chercher un autre corps. »","corps_mort":"« Il faut que tu le saches : ton corps matériel est mort. Tu ne pourras pas y retourner. Pour quitter l'Ailleurs, il te faudra un autre corps : un corps laissé vide, ou celui de quelqu'un qui ne rentrera pas chez lui. Et ne te trompe pas d'âme en y entrant. »","regle_tete":"Tout ce que tu lis dans cette application est seulement dans ta tête. Tu peux le raconter aux autres, le garder pour toi, ou mentir. Mais il est interdit de montrer ton écran, ou de demander à quelqu'un de te montrer ou de te lire le sien. Pas de preuve par téléphone : vous devez vous croire sur parole… ou non."},"RETOUR":"ÂMES ERRANTES, RENTREZ TOUTES CHEZ VOUS","MORCEAUX":{"camille":"AME...","lina":"...ES E...","theo":"...ERR...","bryan":"...RAN...","jade":"...NTES...","oceane":"...S RE...","hugo":"...ENT...","jeaneudes":"...TRE...","manon":"...EZ T...","priscilla":"...TOU...","kevin":"...UTES...","steven":"...S CH...","maelle":"...HEZ...","gaetan":"...Z VO...","romane":"...OUS"},"REPORT":{"lina":"camille","bryan":"theo","gaetan":"theo","oceane":"jade","maelle":"jade","jeaneudes":"hugo","priscilla":"manon","romane":"manon","steven":"kevin"}}</script>
+<script src="config.js"></script>
+<script id="appjs">// ===== Données du jeu : « L'Ailleurs » =====
+const CHAIN = ["kevin","lina","maelle","romane","jade","oceane","theo","bryan","hugo","steven","manon","priscilla","gaetan","camille","jeaneudes"];
+const CORE = ["kevin","jade","theo","hugo","manon","camille"];
+const EXT = ["lina","bryan","oceane","jeaneudes","priscilla","steven","maelle","gaetan","romane"];
+
+// État des corps selon les présents
+function bodyState(id, P) {
+  if (id === "kevin") return "mort";
+  if (id === "manon" && P.has("bryan")) return "mourant";
+  if (id === "camille" && P.has("priscilla")) return "mort";
+  if (id === "theo" && P.has("gaetan")) return "mourant";
+  return "intact";
+}
+const CULPRITS = {
+  hugo: { victime: "kevin" },
+  bryan: { victime: "manon" },
+  priscilla: { victime: "camille" },
+  gaetan: { victime: "theo" }
+};
+const DATA = JSON.parse(document.getElementById("gamedata").textContent);
+const { C, PERCEPTIONS, G, PAGES, AMES, RESPONSABLES, FINS, CORPS_MORT, CORPS_MOURANT, TEXTES } = DATA;
+
+// ===== Application =====
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function encodeCode(mask, act) {
+  const n = mask * 8 + act;
+  const chk = (n * 7 + 3) % 32;
+  let v = n * 32 + chk, s = "";
+  for (let i = 0; i < 4; i++) { s = ALPHA[v % 32] + s; v = Math.floor(v / 32); }
+  return s;
+}
+function decodeCode(str) {
+  const s = (str || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (s.length !== 4) return null;
+  let v = 0;
+  for (const ch of s) { const i = ALPHA.indexOf(ch); if (i < 0) return null; v = v * 32 + i; }
+  const chk = v % 32, n = Math.floor(v / 32);
+  if ((n * 7 + 3) % 32 !== chk) return null;
+  const act = n % 8, mask = Math.floor(n / 8);
+  if (act > 4 || mask > 511) return null;
+  return { mask, act };
+}
+function presentFromMask(mask) {
+  const P = new Set(CORE);
+  EXT.forEach((id, i) => { if (mask & (1 << i)) P.add(id); });
+  return P;
+}
+function maskFromPresent(P) { let m = 0; EXT.forEach((id, i) => { if (P.has(id)) m |= 1 << i; }); return m; }
+function orderedPresent(P) { return CHAIN.filter(id => P.has(id)); }
+function soulHeldBy(id, P) { // âme portée par id = celle du précédent dans la chaîne
+  const L = orderedPresent(P), i = L.indexOf(id);
+  return L[(i - 1 + L.length) % L.length];
+}
+function holderOf(owner, P) {
+  const L = orderedPresent(P), i = L.indexOf(owner);
+  return L[(i + 1) % L.length];
+}
+function normCode(s) { return (s || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, ""); }
+function whoHasCode(s) { const n = normCode(s); return Object.keys(C).find(id => C[id].code === n) || null; }
+function ok(e, P) { return !e.si || P.has(e.si); }
+const ACTES = ["Prologue", "Acte 1 · Qui suis-je ?", "Acte 2 · À qui est mon âme ?", "Acte 3 · Qui a fait ça ?", "Rituel du retour"];
+
+// ----- DOM helpers -----
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+  }
+  for (const k of kids.flat()) { if (k == null || k === false) continue; e.append(k.nodeType ? k : document.createTextNode(String(k))); }
+  return e;
+}
+let SANDBOX = null; // aperçu depuis l'éditeur : état joueur simulé
+const store = {
+  get(k, d) {
+    if (SANDBOX && !k.startsWith("mj_") && !k.startsWith("ed_")) return k in SANDBOX ? SANDBOX[k] : d;
+    try { const v = localStorage.getItem("ailleurs_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) {
+    if (SANDBOX && !k.startsWith("mj_") && !k.startsWith("ed_")) { SANDBOX[k] = v; return; }
+    try { localStorage.setItem("ailleurs_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+// Efface la progression du joueur sur cet appareil (rencontres, mots reçus, rituel…), sans toucher au personnage, au code de partie, ni à la page MJ et à l'éditeur.
+function resetProgression() {
+  try { Object.keys(localStorage).filter(k => k.startsWith("ailleurs_") && !/^ailleurs_(perso|code|last_perso|mj_|ed_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+}
+const root = document.getElementById("app");
+function render() {
+  root.innerHTML = "";
+  if (location.hash === "#mj") return renderMJ();
+  if (location.hash === "#edition") return renderEditor();
+  return renderPlayer();
+}
+window.addEventListener("hashchange", render);
+
+// ===================== JOUEUR =====================
+let tab = "fiche";
+function renderPlayer() {
+  if (SANDBOX) root.append(h("div", { class: "card sandbox" }, h("b", null, "Aperçu joueur"), " · ", h("button", { onclick: () => { SANDBOX = null; location.hash = "#edition"; render(); } }, "Revenir à l'éditeur")));
+  const perso = store.get("perso", null);
+  if (!perso) return renderChoose();
+  const game = decodeCode(store.get("code", ""));
+  if (!game) return renderCodeEntry(perso);
+  const P = presentFromMask(game.mask);
+  const c = C[perso];
+  const act = etapeJoueur(perso, P, game.act);
+  if (!P.has(perso)) {
+    root.append(h("div", { class: "card warn" }, h("p", null, "Ton personnage (" + c.nom + ") ne fait pas partie de cette partie. Vérifie le code avec le maître du jeu, ou change de personnage."),
+      h("button", { onclick: () => { store.set("code", ""); render(); } }, "Entrer un autre code"),
+      h("button", { class: "ghost", onclick: () => { store.set("perso", null); render(); } }, "Changer de personnage")));
+    return;
+  }
+  root.append(h("header", null,
+    h("div", { class: "who" }, h("div", { class: "nom" }, c.nom), h("div", { class: "role" }, c.role)),
+    h("button", { class: "acte", onclick: () => { store.set("code", ""); render(); } }, ETAPES[act], h("small", null, "changer le code de partie"))));
+  const tabs = [["fiche", "Fiche"], ["ame", "Âme"], ["inter", "Interactions"], ["grimoire", "Grimoire"], ["regles", "Règles"]];
+  if (act >= 4) tabs.unshift(["rituel", "Rituel"]);
+  if ((tab === "rituel" && act < 4) || tab === "autres") tab = "fiche";
+  root.append(h("nav", null, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; render(); } }, l))));
+  const main = h("main");
+  root.append(main);
+  ({ rituel: tabRituel, fiche: tabFiche, ame: tabAme, inter: tabInter, grimoire: tabGrimoire, regles: tabRegles })[tab](main, perso, P, act);
+}
+// Étapes : 1 = début, 3 = âme en confiance (message de l'âme portée transmis et remercié), 4 = rituel ouvert (phrase du passage). Le code du MJ peut forcer une étape (secours).
+const ETAPES = ["Qui suis-je ?", "Qui suis-je ?", "Âme en confiance", "Âme en confiance", "Rituel du retour"];
+function etapeJoueur(id, P, mjAct) {
+  const ow = soulHeldBy(id, P);
+  return Math.max(mjAct >= 4 ? 4 : mjAct >= 2 ? 3 : 1, store.get("vu_" + ow, false) ? 3 : 1, store.get("retour", false) ? 4 : 1);
+}
+function memeMot(a, b) { return !!b && normCode(a) === normCode(b); }
+// Morceaux de la phrase du passage : le sien + ceux des absents qui lui sont reportés
+function morceauxDe(id, P) { const M = DATA.MORCEAUX || {}, R = DATA.REPORT || {}; return Object.keys(M).filter(k => k === id || (!P.has(k) && R[k] === id)); }
+// Passages conditionnels : « [si Gaëtan : texte] » ne s'affiche que si Gaëtan joue, « [sans Gaëtan : texte] » que s'il est absent
+function selon(t, P) {
+  return (t || "").replace(/\[(si|sans) ([^:\]]+?)\s*:\s*([^\]]*)\]/g, (tout, mode, nom, texte) => {
+    const id = Object.keys(C).find(k => normCode(C[k].nom) === normCode(nom));
+    return !id || P.has(id) === (mode === "si") ? texte : "";
+  }).replace(/ {2,}/g, " ").trim();
+}
+function avertCorps(id, P) { const t = TEXTES["corps_" + bodyState(id, P)]; return t ? h("p", null, t) : null; }
+function renderChoose() {
+  let sel = null;
+  const wrap = h("div", { class: "card" },
+    h("h1", null, "L'Ailleurs"),
+    h("p", null, "Choisis le personnage que le maître du jeu t'a attribué. Ne regarde pas les fiches des autres !"));
+  const list = h("div", { class: "grid" });
+  CHAIN.slice().sort((a, b) => C[a].nom.localeCompare(C[b].nom)).forEach(id => list.append(h("button", { onclick: (ev) => { sel = id; [...list.children].forEach(b => b.classList.remove("on")); ev.currentTarget.classList.add("on"); go.disabled = false; go.textContent = "Je suis " + C[id].nom; } }, C[id].nom)));
+  const go = h("button", { class: "main-btn", disabled: true, onclick: () => { if (sel) { if (!SANDBOX && store.get("last_perso", null) !== sel) { resetProgression(); store.set("last_perso", sel); } store.set("perso", sel); tab = "fiche"; render(); } } }, "Choisis un nom");
+  wrap.append(list, go);
+  root.append(wrap, h("p", { class: "foot" }, h("a", { href: "#mj" }, "Maître du jeu")));
+}
+function renderCodeEntry(perso) {
+  const inp = h("input", { placeholder: "Ex. : K7QM", maxlength: "6", autocapitalize: "characters", autocomplete: "off" });
+  const err = h("p", { class: "err" });
+  const submit = () => { if (decodeCode(inp.value)) { store.set("code", normCode(inp.value)); render(); } else err.textContent = "Ce code n'est pas valide. Demande-le au maître du jeu."; };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  root.append(h("div", { class: "card" },
+    h("h1", null, C[perso].nom),
+    h("p", null, "Entre le code de partie annoncé par le maître du jeu. Il change seulement quand quelqu'un arrive en retard, ou si le maître du jeu débloque la suite."),
+    inp, h("button", { class: "main-btn", onclick: submit }, "Valider"), err,
+    h("button", { class: "ghost", onclick: () => { store.set("perso", null); render(); } }, "Ce n'est pas mon personnage")));
+  setTimeout(() => inp.focus(), 50);
+}
+// Objectifs : texte simple (toujours visible) ou { x, de, jusqua } (visible de l'acte « de » à l'acte « jusqua » inclus)
+function objTexte(o) { return typeof o === "string" ? o : (o.x || ""); }
+function objDe(o) { return typeof o === "string" ? 0 : (o.de || 0); }
+function objJusqua(o) { return typeof o === "string" || o.jusqua == null ? 4 : o.jusqua; }
+function objVisible(o, act, retr) { if (typeof o !== "string" && ((o.apres && !retr) || (o.avant && retr))) return false; return objDe(o) <= act && act <= objJusqua(o); }
+function objNouveau(o, act) { return act > 1 && (objDe(o) > 1 || !!o.apres); }
+function section(title, ...kids) { return h("section", { class: "card" }, h("h2", null, title), ...kids); }
+function tabFiche(m, id, P, act) {
+  const c = C[id];
+  m.append(h("div", { class: "card code" }, h("div", null, "Ton code personnage"), h("div", { class: "big" }, c.code), h("small", null, "Donne-le aux joueurs que tu rencontres : sans lui, ils ne peuvent pas lire ce qu'ils savent de toi.")));
+  if (TEXTES.regle_tete) m.append(h("section", { class: "card warn" }, h("h2", null, "Tout est dans ta tête"), h("p", null, TEXTES.regle_tete)));
+  const retrouve = store.get("retrouve", false);
+  m.append(section("Qui tu es", h("p", null, c.qui)));
+  m.append(section("Ton pouvoir", h("p", null, c.pouvoir)));
+  if (c.marque) m.append(section("Un détail étrange", h("p", null, c.marque)));
+  m.append(section("Ce dont tu te souviens", h("ul", null, c.souvenirs.map(s => h("li", null, selon(s, P)))), h("p", { class: "muted" }, "Le reste de la soirée est un trou noir. Peut-être que d'autres s'en souviennent pour toi.")));
+  const objs = c.objectifs.filter(o => objVisible(o, act, retrouve));
+  if (objs.length) m.append(section("Tes objectifs", h("ol", null, objs.map(o => h("li", null, objTexte(o), objNouveau(o, act) ? h("em", { class: "rare" }, " (nouveau)") : null)))));
+  const rel = Object.keys(c.relations).filter(o => P.has(o));
+  if (rel.length) m.append(section("Ce que tu sais des autres", h("ul", null, rel.map(o => h("li", null, h("b", null, C[o].nom + " : "), c.relations[o])))));
+}
+function tabAme(m, id, P, act) {
+  const owner = soulHeldBy(id, P), A = AMES[owner];
+  m.append(h("p", { class: "intro" }, TEXTES.intro_ame));
+  if (act < 1) { m.append(section("Silence", h("p", null, "Ton âme se tait pour l'instant. Attends le début de la partie."))); return; }
+  m.append(section("Ce qu'elle murmure", h("ul", { class: "whisper" }, A.murmures.map(s => h("li", null, selon(s, P))))));
+  const autos = A.auto.filter(e => e.a <= Math.max(act, 2) && ok(e, P));
+  if (autos.length) m.append(section("Elle se plaint", autos.map(e => h("p", { class: "whisper" }, e.x))));
+  const met = store.get("met", []).filter(o => P.has(o) && o !== id && A.volets[o]);
+  if (met.length) m.append(section("Ce qu'elle a dit des autres", met.map(o => h("div", null, h("h3", null, "Face à " + C[o].nom), h("p", { class: "whisper" }, selon(A.volets[o], P))))));
+  const c = C[id];
+  if (store.get("retrouve", false) && c.retrouve) m.append(h("section", { class: CULPRITS[id] ? "card secret" : "card volet" }, h("h2", null, "L'âme de ton interlocuteur te parle directement dans ta tête :"), h("p", null, selon(c.retrouve, P)), avertCorps(id, P), CULPRITS[id] ? h("small", null, "Ne montre jamais cet encadré à personne.") : null));
+  if (store.get("vu_" + owner, false) && c.vu) m.append(h("section", { class: "card volet" }, h("h2", null, "Le cadeau de l'âme"), h("p", null, selon(c.vu, P))));
+  if (act >= 3) {
+    const mx = morceauxDe(id, P);
+    if (mx.length) m.append(h("section", { class: "card volet" }, h("h2", null, "La phrase du passage"), h("p", { class: "whisper" }, mx.length > 1 ? TEXTES.morceaux_ame : TEXTES.morceau_ame), mx.map(k => h("div", { class: "big small-big" }, DATA.MORCEAUX[k])), h("p", { class: "muted" }, TEXTES.morceau_aide)));
+    m.append(h("h2", { class: "sep" }, "Ce que l'âme se rappelle du grimoire"));
+    A.grimoire.forEach(([g, v]) => m.append(pageGrimoire(g, v)));
+  }
+}
+let interOpen = null;
+function tabInter(m, id, P, act) {
+  const c = C[id], owner = soulHeldBy(id, P), A = AMES[owner];
+  m.append(h("p", { class: "intro" }, TEXTES.intro_autres));
+  if (act < 1) { m.append(h("p", { class: "muted" }, "Tout est encore flou. Attends le début de la partie.")); return; }
+  const met = store.get("met", []);
+  orderedPresent(P).filter(o => o !== id).sort((a, b) => C[a].nom.localeCompare(C[b].nom)).forEach(o => {
+    const known = met.includes(o);
+    const d = h("details", { class: "card" }, h("summary", null, C[o].nom + (known ? " ✓" : "")));
+    if (interOpen === o) d.open = true;
+    d.addEventListener("toggle", () => { if (d.open) interOpen = o; else if (interOpen === o) interOpen = null; });
+    if (!known) {
+      const inp = h("input", { placeholder: "Son code personnage", autocapitalize: "characters", autocomplete: "off" });
+      const msg = h("p", { class: "err" });
+      const submit = () => { if (memeMot(inp.value, C[o].code)) { met.push(o); store.set("met", met); interOpen = o; render(); } else msg.textContent = "Ce n'est pas le code de " + C[o].nom + "."; };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      d.append(h("p", { class: "muted" }, "Va voir " + C[o].nom + " et demande-lui son code personnage."), inp, h("button", { class: "main-btn", onclick: submit }, "Rencontrer " + C[o].nom), msg);
+    } else {
+      const lines = PERCEPTIONS.filter(p => p.t === o && p.a <= Math.max(act, 2) && ok(p, P) && (!p.seenBy || p.seenBy.includes(id)));
+      d.append(h("h3", null, "Ce que tu remarques"));
+      if (lines.length) d.append(h("ul", null, lines.map(p => h("li", null, p.x, p.seenBy ? h("em", { class: "rare" }, " (toi seul·e le remarques)") : null))));
+      else d.append(h("p", { class: "muted" }, "Rien de particulier."));
+      d.append(h("small", null, "Tu peux le lui dire, ou le garder pour toi."));
+      d.append(h("h3", null, "Ton âme, face à " + C[o].nom));
+      d.append(A.volets[o] ? h("p", { class: "whisper" }, selon(A.volets[o], P)) : h("p", { class: "muted" }, "Ton âme reste silencieuse."));
+    }
+    m.append(d);
+  });
+  // Un seul endroit pour les codes transmis par une âme
+  const retrouve = store.get("retrouve", false), vu = store.get("vu_" + owner, false);
+  const inp = h("input", { placeholder: "Le mot transmis", autocapitalize: "characters", autocomplete: "off" });
+  const msg = h("p", { class: "err" });
+  const submit = () => {
+    if (memeMot(inp.value, c.cle)) { store.set("retrouve", true); render(); }
+    else if (memeMot(inp.value, C[owner].merci)) { store.set("vu_" + owner, true); render(); }
+    else msg.textContent = "Ce mot ne te dit rien.";
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  m.append(section("Un mot reçu", h("p", null, "Quelqu'un t'a transmis un mot qu'il ne comprend pas, ou un mot pour te remercier ? Entre-le ici : c'est peut-être une âme qui cherche à te parler."), inp, h("button", { class: "main-btn", onclick: submit }, "Écouter"), msg));
+  if (retrouve && c.retrouve) m.append(h("section", { class: CULPRITS[id] ? "card secret" : "card volet" }, h("h2", null, "L'âme de ton interlocuteur te parle directement dans ta tête :"), h("p", null, selon(c.retrouve, P)), avertCorps(id, P), CULPRITS[id] ? h("small", null, "Ne montre jamais cet encadré à personne.") : null,
+    h("p", { class: "muted" }, "Pour remercier la personne qui t'a transmis ce mot, donne-lui celui-ci :"), h("div", { class: "big small-big" }, c.merci)));
+  if (vu && C[id].vu) m.append(h("section", { class: "card volet" }, h("h2", null, "Le cadeau de l'âme"), h("p", { class: "whisper" }, "Satisfaite, ton âme te confie ce qu'elle a vu cette nuit-là :"), h("p", null, selon(C[id].vu, P)), h("p", { class: "muted" }, "Elle te fait confiance, maintenant : elle t'a aussi confié un morceau de la phrase du passage et des pages du grimoire, dans l'onglet Âme.")));
+}
+function pageGrimoire(g, v) {
+  return h("div", { class: "page st-" + v }, h("div", { class: "pt" }, G[g].titre), h("p", null, G[g].v[v]));
+}
+function tabGrimoire(m, id, P, act) {
+  m.append(h("p", { class: "intro" }, TEXTES.intro_grimoire));
+  if (act < 1) { m.append(h("p", { class: "muted" }, "Tes pages apparaîtront au début de la partie.")); return; }
+  PAGES[id].forEach(([g, v]) => m.append(pageGrimoire(g, v)));
+  if (act >= 3) m.append(h("p", { class: "muted" }, "D'autres pages sont revenues à ton âme : regarde l'onglet Âme."));
+}
+function tabRegles(m, id, P, act) {
+  m.append(section("Comment jouer",
+    h("ul", null,
+      h("li", null, "Tu joues ton personnage : réponds comme lui, mens si ça t'arrange, poursuis tes objectifs."),
+      h("li", null, "Ta mémoire a des trous. Discute avec tout le monde et compare ce que vous savez."),
+      h("li", null, "Onglet Âme : ce que ton âme te murmure."),
+      h("li", null, "Onglet Interactions : quand tu rencontres quelqu'un, demande-lui son code personnage et donne-lui le tien. Tu verras ce que tu remarques sur lui, et comment ton âme réagit. Si on te transmet un mot de la part d'une âme, entre-le en bas de cet onglet."),
+      h("li", null, "Si le maître du jeu annonce un nouveau code de partie (quand quelqu'un arrive en retard), entre-le en touchant le bandeau en haut."))));
+  if (act < 4) {
+    const inp = h("input", { placeholder: "Phrase du passage", autocapitalize: "characters", autocomplete: "off" });
+    const msg = h("p", { class: "err" });
+    const submit = () => {
+      if (memeMot(inp.value, DATA.RETOUR)) { store.set("retour", true); tab = "rituel"; render(); }
+      else msg.textContent = "Rien ne se passe. La phrase est fausse, ou incomplète.";
+    };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+    m.append(section("Le passage du retour", h("p", null, "Il doit bien exister un moyen de sortir de l'Ailleurs. Les âmes, quand elles te font confiance, se souviennent chacune d'un morceau de la phrase à prononcer. Quand vous aurez reconstitué la phrase entière, entre-la ici."), inp, h("button", { class: "main-btn", onclick: submit }, "Prononcer la phrase"), msg));
+    return;
+  }
+  m.append(section("Le rituel du retour",
+    h("p", null, "À la fin, un onglet Rituel apparaît : chacun y fait ses choix en secret" + (FB ? ", et ils partent tout seuls chez le maître du jeu." : " et envoie le code obtenu au maître du jeu.")),
+    h("h3", null, "1. Les âmes"),
+    h("p", null, "Tu choisis si tu rends l'âme que tu portes à son propriétaire, et si tu forces la récupération de la tienne."),
+    h("table", null,
+      h("tr", null, h("th", null, ""), h("th", null, "Le porteur rend"), h("th", null, "Le porteur ne rend pas")),
+      h("tr", null, h("th", null, "Tu forces"), h("td", null, "Âme perdue"), h("td", null, "Tu la récupères")),
+      h("tr", null, h("th", null, "Tu ne forces pas"), h("td", null, "Tu la récupères"), h("td", null, "Âme perdue"))),
+    h("h3", null, "2. Le sabotage"),
+    h("p", null, "Tu peux saboter le rituel en secret. Si la moitié des joueurs ou plus sabote, tout le monde reste dans l'Ailleurs. Sinon, le rituel marche, mais les saboteurs rentrent sans leur âme. Saboter compte aussi comme « ne pas rendre » l'âme que tu portes."),
+    h("h3", null, "3. Le bannissement"),
+    h("p", null, "Tu peux écrire autant de noms que tu veux pour les enfermer dans l'Ailleurs. Chaque nom écrit compte aussi comme un vote contre toi. À 4 votes, on est banni."),
+    h("h3", null, "4. Le retour"),
+    h("p", null, "Tu choisis : rentrer dans ton corps, rester dans l'Ailleurs, ou voler le corps de quelqu'un. Si son propriétaire y rentre, tu es banni à sa place. Si le corps est vide (propriétaire banni, resté, ou parti voler ailleurs), tu le prends. À plusieurs dans le même corps vide, vous le partagez."),
+    h("p", null, "Un corps mort reste mort. Un corps mourant ne survit que si celui qui y entre a son âme."),
+    h("p", null, "Dans le corps de quelqu'un d'autre, tu perds ton pouvoir et tu prends celui du corps.")));
+}
+
+// ===================== MAÎTRE DU JEU =====================
+function renderMJ() {
+  if (!store.get("mj_ok", false)) {
+    const inp = h("input", { placeholder: "Code", type: "password", inputmode: "numeric" });
+    const go = () => { if (inp.value.trim() === "2512") { store.set("mj_ok", true); render(); } else inp.value = ""; };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    root.append(h("div", { class: "card" }, h("h1", null, "Maître du jeu"), h("p", null, "Code d'accès :"), inp, h("button", { class: "main-btn", onclick: go }, "Entrer"), h("p", { class: "foot" }, h("a", { href: "#" }, "Retour joueur"))));
+    return;
+  }
+  const P = new Set(store.get("mj_present", CORE)); CORE.forEach(x => P.add(x));
+  let act = store.get("mj_act", 1); act = act >= 4 ? 4 : act >= 2 ? 3 : 1;
+  const save = () => { store.set("mj_present", [...P]); store.set("mj_act", act); render(); };
+  const code = encodeCode(maskFromPresent(P), act);
+  root.append(h("header", null, h("div", { class: "who" }, h("div", { class: "nom" }, "Maître du jeu"), h("div", { class: "role" }, P.size + " joueurs" + (act > 1 ? " · secours : " + ETAPES[act] : ""))),
+    h("button", { class: "acte", onclick: () => { store.set("mj_ok", false); location.hash = ""; } }, "Quitter")));
+  const m = h("main"); root.append(m);
+
+  m.append(h("button", { class: "ghost", onclick: () => { location.hash = "#edition"; } }, "Ouvrir l'éditeur (tester et modifier les textes)"));
+  m.append(h("div", { class: "card code" }, h("div", null, "Code de partie à annoncer"), h("div", { class: "big" }, code), h("small", null, "Les joueurs l'entrent en touchant le bandeau en haut de leur écran.")));
+  m.append(section("Ouverture", h("p", { class: "read" }, TEXTES.prologue),
+    h("p", { class: "muted" }, "Lis ce texte et annonce le code de partie. Rappelle aussi que personne ne montre son écran : tout se dit à voix haute. Ensuite, les joueurs avancent seuls : ils se rencontrent et échangent leurs codes, les âmes se font transmettre des messages, puis le groupe reconstitue la phrase du passage, qui ouvre le rituel. Quand tout le monde a envoyé son code de rituel, tu révèles les fins.")));
+  m.append(section("Secours", h("p", { class: "muted" }, "Un groupe bloque trop longtemps ? Débloque pour tout le monde, puis annonce le nouveau code de partie."),
+    h("div", { class: "grid" }, [[1, "Normal"], [3, "Toutes les âmes en confiance"], [4, "Ouvrir le rituel pour tous"]].map(([i, l]) => h("button", { class: act === i ? "on" : "", onclick: () => { act = i; save(); } }, l)))));
+
+  const ext = h("div", { class: "list" });
+  EXT.forEach((id, i) => {
+    const cb = h("input", { type: "checkbox" }); cb.checked = P.has(id);
+    cb.addEventListener("change", () => { cb.checked ? P.add(id) : P.delete(id); save(); });
+    ext.append(h("label", { class: "row" }, cb, h("span", null, (7 + i) + ". " + C[id].nom + " (" + (C[id].g === "f" ? "F" : "H") + ") · " + C[id].role)));
+  });
+  m.append(section("Joueurs présents",
+    h("p", null, "Noyau toujours présent : " + CORE.map(x => C[x].nom + " (" + (C[x].g === "f" ? "F" : "H") + ")").join(", ") + "."),
+    h("p", { class: "muted" }, "Coche les extensions dans l'ordre. Un retardataire ? Coche-le, annonce le nouveau code : seules 2 âmes changent de porteur."), ext));
+
+  // Solution
+  const dead = orderedPresent(P).filter(x => bodyState(x, P) !== "intact");
+  const resp = Object.keys(CULPRITS).filter(x => P.has(x));
+  const sol = h("details", { class: "card" }, h("summary", null, "Solution et tableau des âmes (secret)"));
+  sol.append(h("h3", null, "Victimes"), h("ul", null, dead.map(x => {
+    const r = resp.find(k => CULPRITS[k].victime === x);
+    return h("li", null, h("b", null, C[x].nom), " : corps " + bodyState(x, P) + (r ? " · responsable : " + C[r].nom : ""));
+  })));
+  sol.append(h("h3", null, "Mécanismes"), h("ul", null,
+    h("li", null, "Kévin : Hugo a retourné le tapis du pentacle + Kévin s'est nommé dans l'incantation → la force l'a vidé."),
+    P.has("bryan") ? h("li", null, "Manon : pierre de Bryan dans le bol + curry de Théo (pas de mandragore) → la foudre suit le cercle jusqu'à celle qui l'a tracé.") : null,
+    P.has("priscilla") ? h("li", null, "Camille : furet de Priscilla dans le cercle + rune d'amplification de Manon → furet géant, morsure.") : null,
+    P.has("gaetan") ? h("li", null, "Théo : cendres du hamster de Gaëtan dans le bol + nom prononcé → échange d'état avec celui qui tient le bol.") : null,
+    h("li", null, "Échange des âmes : la phrase de Camille « Omnes domum redeant » (domus = maison ou corps).")));
+  sol.append(h("h3", null, "Qui porte l'âme de qui"), h("ul", null, orderedPresent(P).map(x => h("li", null, C[x].nom + " porte l'âme de " + C[soulHeldBy(x, P)].nom))));
+  sol.append(h("h3", null, "Phrase du passage (rituel)"), h("p", null, (DATA.RETOUR || "?") + ". Chaque joueur reçoit son morceau (et ceux des absents qui lui reviennent) quand il a transmis le message de l'âme qu'il porte et reçu le mot de remerciement. Si quelqu'un bloque, souffle-lui son morceau."),
+    h("ul", null, orderedPresent(P).map(x => h("li", null, C[x].nom + " : " + morceauxDe(x, P).map(k => DATA.MORCEAUX[k]).join("  ")))));
+  sol.append(h("h3", null, "Codes transmis (message de l'âme → code de remerciement)"), h("p", null, orderedPresent(P).map(x => C[x].nom + " : " + (C[x].cle || "?") + " → " + (C[x].merci || "?")).join(" · ")));
+  sol.append(h("h3", null, "Codes personnage"), h("p", null, orderedPresent(P).map(x => C[x].nom + " " + C[x].code).join(" · ")));
+  m.append(sol);
+
+  // Rituel
+  m.append(ritualSection(P));
+  m.append(h("p", { class: "foot" }, h("button", { class: "ghost", onclick: (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { ["mj_present", "mj_act", "mj_choices", "mj_reveal"].forEach(k => store.set(k, null)); resetProgression(); if (FB) fbEfface().catch(() => { fbEtat = "Les choix en ligne n'ont pas pu être effacés. Vérifie ta connexion et recommence."; }).finally(render); render(); } else { b.dataset.sure = "1"; b.textContent = "Sûr ? Touche encore pour tout effacer"; } } }, "Remettre la partie à zéro"), h("small", null, "Pour une nouvelle partie : vide les joueurs cochés, le secours et les choix du rituel collés ici. Efface aussi la progression de joueur testée sur ce téléphone. Les téléphones des joueurs ne sont pas touchés.")));
+}
+
+function ritualSection(P) {
+  const players = orderedPresent(P);
+  const choices = store.get("mj_choices", {}) || {};
+  const reveal = store.get("mj_reveal", false);
+  const s = section("Rituel du retour");
+  const done = players.filter(p => choices[p]).length;
+  if (!reveal) {
+    if (FB) s.append(h("p", { id: "fbinfo", class: "msg" }, fbEtat || "Connexion…"));
+    s.append(h("p", null, FB ? "Chaque joueur fait ses choix dans l'onglet Rituel de son téléphone, et ils arrivent ici tout seuls. Si l'envoi ne marche pas chez quelqu'un, colle ici le code RT-… affiché sur son écran." : "Chaque joueur fait ses choix dans l'onglet Rituel de son téléphone et t'envoie son code (RT-…), par exemple dans le groupe. Colle ici tous les messages d'un coup : l'application trouve les codes. Si quelqu'un renvoie un code, le dernier collé compte."));
+    const ta = h("textarea", { rows: "4", placeholder: "Colle ici les messages contenant les codes RT-…" });
+    const info = h("p", { class: "msg" });
+    s.append(ta, h("button", { class: "main-btn", onclick: () => {
+      const f = parseChoices(ta.value); const ok = Object.keys(f).filter(p => P.has(p));
+      if (!ok.length) { info.textContent = "Aucun code valide trouvé."; return; }
+      ok.forEach(p => choices[p] = f[p]); store.set("mj_choices", choices); render();
+    } }, "Ajouter ces codes"), info);
+    s.append(h("p", null, done + " / " + players.length + " ont choisi. Un joueur sans téléphone ? Touche son nom et passe-lui le tien."));
+    s.append(h("div", { class: "grid" }, players.map(p => h("button", { class: choices[p] ? "on" : "", onclick: () => openChoice(p, P) }, C[p].nom + (choices[p] ? " ✓" : "")))));
+    s.append(h("button", { class: "main-btn", disabled: done < players.length, onclick: () => { store.set("mj_reveal", true); render(); } }, done < players.length ? "En attente des choix" : "Révéler les résultats"));
+  } else {
+    const R = resolve(P, choices);
+    s.append(h("p", { class: "read" }, R.allStay ? "Le rituel s'effondre sous les sabotages. Tout le monde reste dans l'Ailleurs." : "Le rituel s'achève. Touche un nom pour lire sa fin à voix haute."));
+    players.forEach(p => {
+      const d = h("details", { class: "card fin" }, h("summary", null, C[p].nom));
+      R.res[p].texte.forEach(t => d.append(h("p", null, t)));
+      s.append(d);
+    });
+    const tbl = h("table", { class: "small" }, h("tr", null, ["", "Votes", "Âme", "Choix", "Résultat"].map(x => h("th", null, x))));
+    players.forEach(p => { const r = R.res[p]; tbl.append(h("tr", null, h("td", null, C[p].nom), h("td", null, String(R.votes[p])), h("td", null, R.ame[p] ? "oui" : "non"), h("td", null, r.choix), h("td", null, r.court))); });
+    s.append(h("details", { class: "card" }, h("summary", null, "Récapitulatif (pour toi)"), tbl));
+    s.append(h("button", { class: "ghost", onclick: () => { store.set("mj_reveal", false); render(); } }, "Revenir aux choix"));
+  }
+  return s;
+}
+
+// ----- Formulaire de choix du rituel (partagé joueur / MJ) -----
+function choiceForm(m, p, P, cur, btnLabel, onDone) {
+  const players = orderedPresent(P);
+  const yn = (label, key, help) => {
+    const a = h("button", { class: cur[key] ? "on" : "" }, "Oui"), b = h("button", { class: !cur[key] ? "on" : "" }, "Non");
+    a.onclick = () => { cur[key] = true; a.className = "on"; b.className = ""; };
+    b.onclick = () => { cur[key] = false; b.className = "on"; a.className = ""; };
+    return section(label, help ? h("p", { class: "muted" }, help) : null, h("div", { class: "grid two" }, a, b));
+  };
+  m.append(yn("Rends-tu l'âme que tu portes à son propriétaire ?", "rendre"));
+  m.append(yn("Forces-tu la récupération de ta propre âme ?", "forcer", "Tu forces et le porteur ne rend pas : tu la récupères. Tu forces et il rend : elle est perdue. Tu ne forces pas : tu ne la récupères que s'il la rend."));
+  m.append(yn("Sabotes-tu le rituel ?", "sabote", "Si la moitié des joueurs ou plus sabote, tout le monde reste. Sinon, les saboteurs rentrent sans leur âme."));
+  const votes = h("div", { class: "grid" });
+  players.filter(x => x !== p).forEach(x => {
+    const b = h("button", { class: cur.votes.includes(x) ? "on" : "" }, C[x].nom);
+    b.onclick = () => { const i = cur.votes.indexOf(x); if (i >= 0) cur.votes.splice(i, 1); else cur.votes.push(x); b.className = cur.votes.includes(x) ? "on" : ""; };
+    votes.append(b);
+  });
+  m.append(section("Qui veux-tu enfermer dans l'Ailleurs ?", h("p", { class: "muted" }, "Autant de noms que tu veux. Chaque nom compte aussi comme un vote contre toi. À 4 votes, on est banni."), votes));
+  const sel = h("select", null, h("option", { value: "" }, "Choisir un corps…"), players.filter(x => x !== p).map(x => h("option", { value: x }, C[x].nom)));
+  if (cur.cible) sel.value = cur.cible;
+  const dests = [["corps", "Rentrer dans mon corps"], ["reste", "Rester dans l'Ailleurs"], ["vol", "Voler un corps"]];
+  const dg = h("div", { class: "grid" });
+  const setDest = (k) => { cur.dest = k; [...dg.children].forEach((b, i) => b.className = dests[i][0] === k ? "on" : ""); sel.style.display = k === "vol" ? "" : "none"; };
+  dests.forEach(([k, l]) => dg.append(h("button", { onclick: () => setDest(k) }, l)));
+  m.append(section("Où vas-tu ?", dg, sel));
+  setDest(cur.dest);
+  const err = h("p", { class: "err" });
+  m.append(h("button", { class: "main-btn", onclick: () => {
+    if (cur.dest === "vol") { cur.cible = sel.value || null; if (!cur.cible) { err.textContent = "Choisis le corps à voler."; return; } } else cur.cible = null;
+    onDone(cur);
+  } }, btnLabel), err);
+}
+function blankChoice() { return { rendre: true, forcer: false, sabote: false, votes: [], dest: "corps", cible: null }; }
+
+// ----- Code de choix : les joueurs l'envoient au MJ -----
+const CM = 268435456n, CA = 40503n, CB = 91234567n;
+function modInv(a, m) { let [g, x, ng, nx] = [a, 1n, m, 0n]; while (ng) { const q = g / ng; [g, ng] = [ng, g - q * ng]; [x, nx] = [nx, x - q * nx]; } return ((x % m) + m) % m; }
+const CAI = modInv(CA, CM);
+function encodeChoice(p, c) {
+  let v = BigInt(CHAIN.indexOf(p));
+  v = v * 2n + (c.rendre ? 1n : 0n); v = v * 2n + (c.forcer ? 1n : 0n); v = v * 2n + (c.sabote ? 1n : 0n);
+  v = v * 3n + BigInt(["corps", "reste", "vol"].indexOf(c.dest));
+  v = v * 16n + BigInt(c.cible ? CHAIN.indexOf(c.cible) : 15);
+  let mask = 0n; c.votes.forEach(x => mask |= 1n << BigInt(CHAIN.indexOf(x)));
+  v = v * 32768n + mask;
+  const w = (v * CA + CB) % CM;
+  let n = w * 32n + (w * 7n + 11n) % 32n, out = "";
+  for (let i = 0; i < 7; i++) { out = ALPHA[Number(n % 32n)] + out; n /= 32n; }
+  return "RT-" + out;
+}
+function decodeChoice(str) {
+  let n = 0n;
+  for (const ch of str) { const i = ALPHA.indexOf(ch); if (i < 0) return null; n = n * 32n + BigInt(i); }
+  const chk = n % 32n, w = n / 32n;
+  if (w >= CM || (w * 7n + 11n) % 32n !== chk) return null;
+  let v = ((w - CB) % CM + CM) % CM * CAI % CM;
+  const mask = v % 32768n; v /= 32768n;
+  const ci = Number(v % 16n); v /= 16n;
+  const di = Number(v % 3n); v /= 3n;
+  const sab = v % 2n === 1n; v /= 2n; const forc = v % 2n === 1n; v /= 2n; const ren = v % 2n === 1n; v /= 2n;
+  const pi = Number(v); if (pi > 14) return null;
+  const votes = CHAIN.filter((x, i) => mask & (1n << BigInt(i)));
+  return { p: CHAIN[pi], c: { rendre: ren, forcer: forc, sabote: sab, votes, dest: ["corps", "reste", "vol"][di], cible: ci < 15 ? CHAIN[ci] : null } };
+}
+function parseChoices(text) {
+  const found = {}; const re = /RT-?([A-HJ-NP-Z2-9]{7})/g; let m;
+  const t = (text || "").toUpperCase(); while ((m = re.exec(t))) { const d = decodeChoice(m[1]); if (d) found[d.p] = d.c; }
+  return found;
+}
+
+function openChoice(p, P) {
+  const choices = store.get("mj_choices", {}) || {};
+  const cur = JSON.parse(JSON.stringify(choices[p] || blankChoice()));
+  root.innerHTML = "";
+  const m = h("main", { class: "choice" });
+  root.append(h("header", null, h("div", { class: "who" }, h("div", { class: "nom" }, C[p].nom), h("div", { class: "role" }, "Tes choix pour le rituel (secret)"))), m);
+  choiceForm(m, p, P, cur, "Valider et rendre le téléphone", (c) => { choices[p] = c; store.set("mj_choices", choices); if (FB) { fbGen++; fbEnvoie(p, encodeChoice(p, c)).catch(() => {}); } render(); });
+  m.append(h("button", { class: "ghost", onclick: () => render() }, "Annuler"));
+  window.scrollTo(0, 0);
+}
+
+// ----- Envoi automatique des choix (site hors de Claude seulement : window.FB_URL est défini par config.js) -----
+const FB = String(window.FB_URL || "").replace(/\/+$/, "");
+const fbLien = p => FB + "/parties/soiree/choix" + (p ? "/" + p : "") + ".json";
+let fbGen = 0;
+async function fbReq(url, opt) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal, cache: "no-store" }, opt)); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+const fbEnvoie = (p, code) => fbReq(fbLien(p), { method: "PUT", body: JSON.stringify(code) });
+async function fbEfface() { fbGen++; await Promise.all(CHAIN.map(p => fbReq(fbLien(p), { method: "PUT", body: "null" }))); fbGen++; }
+let fbEtat = "";
+async function fbReleve() { // page MJ : récupère les choix déjà envoyés
+  if (!FB || location.hash !== "#mj" || !store.get("mj_ok", false) || store.get("mj_reveal", false) || document.querySelector("main.choice")) return;
+  const gen = fbGen; let recu;
+  try { recu = await fbReq(fbLien()); fbEtat = ""; } catch (e) { fbEtat = "Connexion impossible pour l'instant. Tu peux coller les codes à la main."; }
+  if (gen !== fbGen || document.querySelector("main.choice")) return;
+  const info = document.getElementById("fbinfo"); if (info) info.textContent = fbEtat || "Connecté : les choix arrivent tout seuls.";
+  if (!recu) return;
+  const choices = store.get("mj_choices", {}) || {}, avant = JSON.stringify(choices);
+  Object.keys(recu).forEach(p => { const d = parseChoices(String(recu[p]))[p]; if (d) choices[p] = d; });
+  if (JSON.stringify(choices) === avant) return;
+  store.set("mj_choices", choices);
+  const ta = document.querySelector("textarea"); if (!ta || !ta.value) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+if (FB) { setInterval(fbReleve, 4000); window.addEventListener("hashchange", fbReleve); setTimeout(fbReleve, 300); }
+
+function envoiChoix(key, id, code) { // encadré du joueur : envoi, confirmation, ou code de secours
+  const box = h("div", { class: "card code" });
+  const go = async () => {
+    box.replaceChildren(h("p", null, "Envoi de tes choix…"));
+    try {
+      await fbEnvoie(id, code);
+      const s = store.get(key, null); if (s && s.code === code) store.set(key, Object.assign(s, { envoye: true }));
+      fini();
+    } catch (e) {
+      box.replaceChildren(h("p", { class: "err" }, "L'envoi n'a pas marché. Vérifie ta connexion, puis réessaie."), h("button", { class: "main-btn", onclick: go }, "Réessayer"),
+        h("p", null, "Sinon, donne ce code au maître du jeu :"), h("div", { class: "big small-big" }, code));
+    }
+  };
+  const fini = () => box.replaceChildren(h("div", { class: "big small-big" }, "Choix envoyés ✓"), h("small", null, "Le maître du jeu les a reçus. Personne d'autre ne saura ce que tu as choisi."));
+  if ((store.get(key, null) || {}).envoye) fini(); else go();
+  return box;
+}
+
+function tabRituel(m, id, P, act) {
+  const key = "rituel_" + store.get("code", "");
+  const saved = store.get(key, null);
+  if (saved && saved.code && FB && !SANDBOX) {
+    m.append(envoiChoix(key, id, saved.code), h("button", { class: "ghost", onclick: () => { store.set(key, { cur: saved.cur }); render(); } }, "Modifier mes choix"));
+    return;
+  }
+  if (saved && saved.code) {
+    m.append(h("div", { class: "card code" }, h("div", null, "Ton code de rituel"), h("div", { class: "big small-big" }, saved.code),
+      h("small", null, "Envoie ce code au maître du jeu, par exemple dans le groupe de discussion. Il est illisible pour les autres : personne ne saura ce que tu as choisi.")));
+    const cp = h("button", { class: "main-btn" }, "Copier le code");
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(saved.code); cp.textContent = "Copié !"; } catch (e) { cp.textContent = "Copie impossible : recopie-le à la main"; } };
+    m.append(cp, h("button", { class: "ghost", onclick: () => { store.set(key, { cur: saved.cur }); render(); } }, "Modifier mes choix (il faudra renvoyer le nouveau code)"));
+    return;
+  }
+  m.append(h("p", { class: "intro" }, FB ? "Fais tes choix en secret. Quand tu valides, ils partent tout seuls chez le maître du jeu." : "Fais tes choix en secret. À la fin, l'application te donne un code à envoyer au maître du jeu."));
+  const cur = (saved && saved.cur) ? saved.cur : blankChoice();
+  choiceForm(m, id, P, cur, "Valider mes choix", (c) => { store.set(key, { cur: c, code: encodeChoice(id, c) }); render(); });
+}
+
+// Dans le corps d'un autre : on perd son pouvoir et on prend celui du corps
+function pouvoirVole(T, p, B) { if (B !== p && DATA.POUVOIR_CORPS && DATA.POUVOIR_CORPS[B]) T.push("Ton ancien pouvoir est resté avec ton ancien corps. " + DATA.POUVOIR_CORPS[B]); }
+function resolve(P, choices) {
+  const pl = orderedPresent(P), n = pl.length;
+  const ch = p => choices[p] || { rendre: false, forcer: false, sabote: false, votes: [], dest: "corps" };
+  const nSab = pl.filter(p => ch(p).sabote).length;
+  const allStay = nSab * 2 >= n;
+  const votes = {}, ame = {}, res = {};
+  pl.forEach(p => votes[p] = ch(p).votes.filter(x => P.has(x) && x !== p).length);
+  pl.forEach(q => ch(q).votes.forEach(x => { if (P.has(x) && x !== q) votes[x]++; }));
+  pl.forEach(X => {
+    const Y = holderOf(X, P);
+    const yRend = ch(Y).rendre && !ch(Y).sabote;
+    let got = ch(X).forcer !== yRend;
+    if (ch(X).sabote && !allStay) got = false;
+    ame[X] = got;
+  });
+  const choixTxt = p => { const c = ch(p); return (c.rendre ? "rend" : "garde") + ", " + (c.forcer ? "force" : "ne force pas") + (c.sabote ? ", SABOTE" : "") + (c.votes.length ? ", vote " + c.votes.map(x => C[x].nom).join("/") : "") + ", " + (c.dest === "vol" ? "vole " + C[c.cible].nom : c.dest === "reste" ? "reste" : "rentre"); };
+  if (allStay) {
+    pl.forEach(p => res[p] = { court: "reste (sabotage général)", choix: choixTxt(p), texte: [
+      "Le rituel s'effondre : trop de sabotages. Le passage se referme. Vous restez tous dans l'Ailleurs, pour l'éternité, ensemble.",
+      "Il n'y a rien à faire ici. Quelqu'un propose un jeu de société. Il n'y en a pas.",
+      ch(p).sabote ? "Tu as saboté. Tu as gagné : personne ne rentre. Félicitations ?" : "Tu n'as pas saboté. Tu le fais remarquer à tout le monde. Pendant l'éternité."] });
+    return { allStay, votes, ame, res };
+  }
+  const banniVote = {}; pl.forEach(p => banniVote[p] = votes[p] >= 4);
+  const retour = {}; pl.forEach(p => retour[p] = !banniVote[p] && ch(p).dest === "corps");
+  const inBody = {}; // body -> occupants
+  const banniVol = {};
+  pl.forEach(p => { if (retour[p]) (inBody[p] = inBody[p] || []).push(p); });
+  pl.forEach(p => {
+    const c = ch(p);
+    if (banniVote[p] || c.dest !== "vol" || !c.cible) return;
+    if (retour[c.cible]) banniVol[p] = c.cible;
+    else (inBody[c.cible] = inBody[c.cible] || []).push(p);
+  });
+  const bodyOf = {}; Object.keys(inBody).forEach(b => inBody[b].forEach(p => bodyOf[p] = b));
+  pl.forEach(p => {
+    const c = ch(p), T = [];
+    T.push(ame[p] ? "Ton âme t'a été rendue." : "Ton âme est perdue : elle s'est dissipée dans l'Ailleurs.");
+    if (c.sabote) T.push("Tu as saboté le rituel. Il a quand même marché… mais ton âme t'a échappé au passage.");
+    let court;
+    if (banniVote[p]) {
+      T.push("Le rituel t'a désigné : " + votes[p] + " votes contre toi. Tu restes enfermé dans l'Ailleurs, où il n'y a rien. Pas même du Wi-Fi. Au moins, tu n'es pas mort.");
+      court = "banni (" + votes[p] + " votes)";
+    } else if (banniVol[p]) {
+      T.push("Tu as tenté de te glisser dans le corps de " + C[banniVol[p]].nom + ", mais " + C[banniVol[p]].nom + " y est rentré avant toi. Le corps te recrache. Tu restes enfermé dans l'Ailleurs.");
+      court = "banni (vol raté)";
+    } else if (!bodyOf[p]) {
+      T.push("Tu choisis de rester. Il n'y a rien ici, mais il n'y a pas non plus de partiels, de famille, ni de vaisselle de raclette.");
+      const occ = inBody[p];
+      T.push(occ && occ.length ? "Là-bas, quelqu'un s'est installé dans ton corps : " + occ.map(x => C[x].nom).join(" et ") + ". Bon courage à ta famille." : "Là-bas, ton corps reste vide…");
+      court = "reste";
+    } else {
+      const B = bodyOf[p], occ = inBody[B];
+      if (B !== p) T.push("Tu te réveilles dans le corps de " + C[B].nom + ".");
+      if (occ.length > 1) T.push("Vous êtes " + occ.length + " là-dedans : " + occ.map(x => C[x].nom).join(", ") + ". Il va falloir vous mettre d'accord sur tout, à commencer par le petit-déjeuner.");
+      const st = bodyState(B, P);
+      if (st === "mort") { T.push(CORPS_MORT[B]); court = "corps mort (" + C[B].nom + ")"; }
+      else if (st === "mourant") { T.push(ame[p] ? CORPS_MOURANT[B] : DATA.CORPS_MOURANT_SANS); if (ame[p]) pouvoirVole(T, p, B); court = (ame[p] ? "survit" : "meurt") + " (corps mourant de " + C[B].nom + ")"; }
+      else { if (ame[p]) pouvoirVole(T, p, B); T.push(ame[p] ? ((B !== p && FINS[p].vol) || FINS[p].ok) : FINS[p].sans); court = (ame[p] ? "rentre" : "rentre sans âme") + (B !== p ? " dans " + C[B].nom : ""); }
+    }
+    res[p] = { texte: T, court, choix: choixTxt(p) };
+  });
+  return { allStay, votes, ame, res };
+}
+
+
+// ===================== ÉDITEUR =====================
+const SEARCH_META = "Application de murder party pour téléphone : chaque joueur ouvre sa fiche de personnage, son âme, ses pages de grimoire et ce qu'il remarque chez les autres. Le maître du jeu ouvre la partie avec un code et fait passer le rituel final. Ambiance mystique violette, pages de grimoire en papier.";
+let edDraftApplied = false;
+function applyDraft() {
+  if (edDraftApplied) return; edDraftApplied = true;
+  const d = store.get("ed_draft", null);
+  if (d && d.base === DATA_FINGERPRINT) for (const k in d.data) DATA[k] = replaceInPlace(DATA[k], d.data[k]);
+}
+const DATA_FINGERPRINT = (() => { const s = JSON.stringify(DATA); let x = 5381; for (let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return x.toString(36); })();
+function replaceInPlace(target, src) {
+  if (Array.isArray(target) && Array.isArray(src)) { target.length = 0; src.forEach(x => target.push(x)); return target; }
+  if (target && typeof target === "object" && src && typeof src === "object") {
+    Object.keys(target).forEach(k => { if (!(k in src)) delete target[k]; });
+    Object.keys(src).forEach(k => { target[k] = (target[k] && typeof target[k] === "object") ? replaceInPlace(target[k], src[k]) : src[k]; });
+    return target;
+  }
+  return src;
+}
+function markDirty() { store.set("ed_draft", { base: DATA_FINGERPRINT, data: DATA }); const b = document.getElementById("ed-dirty"); if (b) b.textContent = "Modifications non publiées"; }
+function isDirty() { return !!store.get("ed_draft", null); }
+
+function buildHTML() {
+  const css = document.getElementById("css").textContent;
+  const appjs = document.getElementById("appjs").textContent;
+  const json = JSON.stringify(DATA).replace(/</g, "\\u003c");
+  return "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>L'Ailleurs</title>\n<meta name=\"claude:search\" content=\"" + SEARCH_META + "\">\n<style id=\"css\">" + css + "<\/style>\n</head>\n<body>\n<div id=\"app\"></div>\n<script type=\"application/json\" id=\"gamedata\">" + json + "<\/script>\n<script id=\"appjs\">" + appjs + "<\/script>\n</body>\n</html>\n";
+}
+async function publishNow(msg) {
+  const codes = CHAIN.map(id => C[id].code);
+  const dup = codes.find((c, i) => !c || codes.indexOf(c) !== i);
+  if (dup !== undefined) { msg.textContent = "Deux personnages ont le même code personnage (ou un code est vide) : corrige avant de publier."; return; }
+  msg.textContent = "Publication en cours…";
+  let art = null;
+  try { art = self.claude && self.claude.use ? await Promise.race([self.claude.use("artifact"), new Promise(r => setTimeout(() => r(null), 15000))]) : null; } catch (e) { art = null; }
+  if (!art) { msg.textContent = FB ? "Ce site ne se modifie pas d'ici. Fais tes changements dans la version de l'application sur claude.ai, puis demande à Claude de les reporter." : "Publication impossible ici. Ouvre l'application depuis claude.ai, connecté à ton compte. Tes modifications restent gardées sur cet appareil."; return; }
+  const draft = store.get("ed_draft", null);
+  try {
+    store.set("ed_draft", null);
+    await art.publish(buildHTML());
+    msg.textContent = "Publié ! L'application se recharge pour tout le monde.";
+  } catch (e) {
+    store.set("ed_draft", draft);
+    const c = (e && (e.code || e.message)) || "";
+    msg.textContent = /not_writer|not_granted/.test(c) ? "Seul le propriétaire de l'application peut publier. Es-tu connecté avec ton compte ?" : /conflict/.test(c) ? "Une autre version vient d'être publiée. Recharge la page, tes modifications sont gardées." : "Erreur de publication : " + c;
+  }
+}
+
+// ----- champs éditables -----
+function rowsFor(t) { return String(Math.max(2, Math.ceil((t || "").length / 42))); }
+function tf(label, obj, key, note) {
+  const ta = h("textarea", { rows: rowsFor(obj[key]) }); ta.value = obj[key] || "";
+  ta.addEventListener("input", () => { obj[key] = ta.value; markDirty(); });
+  return h("div", { class: "fld" }, label ? h("label", null, label) : null, ta, note ? h("small", null, note) : null);
+}
+function lf(label, arr, rerender) {
+  const box = h("div", { class: "fld" }, h("label", null, label));
+  arr.forEach((t, i) => {
+    const ta = h("textarea", { rows: rowsFor(t) }); ta.value = t;
+    ta.addEventListener("input", () => { arr[i] = ta.value; markDirty(); });
+    box.append(h("div", { class: "li" }, ta, h("button", { class: "x", title: "Supprimer", onclick: () => { arr.splice(i, 1); markDirty(); rerender(); } }, "✕")));
+  });
+  box.append(h("button", { class: "add", onclick: () => { arr.push(""); markDirty(); rerender(); } }, "+ Ajouter"));
+  return box;
+}
+const OBJ_DE = [[0, "Début"], [2, "Message de l'âme portée transmis"], ["apres", "Message de sa propre âme"], [4, "Rituel"]], OBJ_JUSQUA = [[1, "Avant ce message"], ["avant", "Avant le message de son âme"], [3, "Avant le rituel"], [4, "La fin"]];
+function objEd(arr, rerender) {
+  const box = h("div", { class: "fld" }, h("label", null, "Objectifs (choisis à quel moment chacun apparaît)"));
+  arr.forEach((o, i) => {
+    if (typeof o === "string") o = arr[i] = { x: o, de: 0, jusqua: 4 };
+    const ta = h("textarea", { rows: rowsFor(o.x) }); ta.value = o.x || "";
+    ta.addEventListener("input", () => { o.x = ta.value; markDirty(); });
+    const mk = (key, def) => {
+      const opts = key === "de" ? OBJ_DE : OBJ_JUSQUA;
+      const s = h("select", { class: "mini" }, opts.map(([k, l]) => h("option", { value: String(k) }, l)));
+      const v = o[key] == null ? def : o[key];
+      s.value = key === "de" ? (o.apres ? "apres" : String(v <= 1 ? 0 : v <= 3 ? 2 : 4)) : (o.avant ? "avant" : String(v <= 2 ? 1 : v === 3 ? 3 : 4));
+      s.addEventListener("change", () => {
+        if (key === "de") { delete o.apres; if (s.value === "apres") { o.apres = true; o.de = 2; } else o.de = +s.value; if ((o.jusqua ?? 4) < o.de) o.jusqua = o.de; }
+        else { delete o.avant; if (s.value === "avant") { o.avant = true; o.jusqua = 4; } else o.jusqua = +s.value; if ((o.de || 0) > o.jusqua) o.de = o.jusqua; }
+        markDirty(); rerender(); });
+      return s;
+    };
+    box.append(h("div", { class: "obj" }, h("div", { class: "li" }, ta, h("button", { class: "x", title: "Supprimer", onclick: () => { arr.splice(i, 1); markDirty(); rerender(); } }, "✕")),
+      h("div", { class: "acts" }, h("span", null, "Dès"), mk("de", 0), h("span", null, "jusqu'à"), mk("jusqua", 4))));
+  });
+  box.append(h("button", { class: "add", onclick: () => { arr.push({ x: "", de: 0, jusqua: 4 }); markDirty(); rerender(); } }, "+ Ajouter un objectif"));
+  return box;
+}
+function pickPerso(exclude, onPick, label) {
+  const sel = h("select", null, h("option", { value: "" }, label), CHAIN.filter(x => !exclude.includes(x)).map(x => h("option", { value: x }, C[x].nom)));
+  sel.addEventListener("change", () => { if (sel.value) onPick(sel.value); });
+  return sel;
+}
+const VNOM = { orig: "original latin", kvn: "traduction de Kévin", crayon: "notes au crayon (Mamie)", manon: "annotée par Manon", je: "Jean-Eudes", bryan: "notice de Bryan", gaetan: "livre de Gaëtan", priscilla: "mémo de Priscilla", camille: "notes de Camille", hugo: "souvenir d'Hugo" };
+function pageEd(g, v) {
+  return h("div", { class: "page-ed" }, h("div", { class: "pt" }, G[g].titre + " · " + (VNOM[v] || v)), tf(null, G[g].v, v, "Texte partagé : toutes les copies de cette version changent."));
+}
+
+function renderEditor() {
+  if (!store.get("mj_ok", false)) { location.hash = "#mj"; return; }
+  applyDraft();
+  const cfg = store.get("ed_cfg", { perso: "kevin", ext: [], act: 1 });
+  const P = new Set(CORE); cfg.ext.forEach(x => P.add(x)); if (!P.has(cfg.perso)) P.add(cfg.perso);
+  const id = cfg.perso, c = C[id];
+  const saveCfg = () => { store.set("ed_cfg", cfg); rer(); };
+  const rer = () => { const y = window.scrollY; root.innerHTML = ""; renderEditor(); window.scrollTo(0, y); };
+
+  const msg = h("p", { class: "msg" });
+  root.append(h("header", null, h("div", { class: "who" }, h("div", { class: "nom" }, "Éditeur"), h("div", { class: "role", id: "ed-dirty" }, isDirty() ? "Modifications non publiées" : "À jour")),
+    h("button", { class: "acte", onclick: () => { location.hash = "#mj"; } }, "Page MJ")));
+  root.append(h("div", { class: "card pub" }, h("button", { class: "main-btn", onclick: () => publishNow(msg) }, "Publier dans L'Ailleurs"), msg,
+    h("small", null, "Tes modifications sont gardées sur cet appareil jusqu'à la publication. Une fois publiées, tous les joueurs voient la nouvelle version."),
+    isDirty() ? h("button", { class: "ghost", onclick: (ev) => { const b = ev.currentTarget; if (b.dataset.sure) { store.set("ed_draft", null); location.reload(); } else { b.dataset.sure = "1"; b.textContent = "Sûr ? Touche encore pour annuler toutes les modifications non publiées"; } } }, "Annuler les modifications non publiées") : null));
+
+  // configuration
+  const ps = h("select", null, CHAIN.map(x => h("option", { value: x }, C[x].nom + (CORE.includes(x) ? " (noyau)" : ""))));
+  ps.value = id; ps.addEventListener("change", () => { cfg.perso = ps.value; if (EXT.includes(ps.value) && !cfg.ext.includes(ps.value)) cfg.ext.push(ps.value); saveCfg(); });
+  const exts = h("div", { class: "chips" }, EXT.map(x => { const on = P.has(x); return h("button", { class: on ? "on" : "", onclick: () => { if (on && x === id) return; cfg.ext = on ? cfg.ext.filter(y => y !== x) : cfg.ext.concat(x); saveCfg(); } }, C[x].nom); }));
+  const acts = h("div", { class: "chips" }, [[1, "Début"], [3, "Âme en confiance"], [4, "Rituel ouvert"]].map(([i, l]) => h("button", { class: cfg.act === i || (i === 1 && cfg.act < 2) || (i === 3 && cfg.act === 2) ? "on" : "", onclick: () => { cfg.act = i; saveCfg(); } }, l)));
+  root.append(section("Configuration à tester", h("label", null, "Personnage"), ps, h("label", null, "Extensions présentes (" + P.size + " joueurs)"), exts,
+    h("label", null, "Étape (pour l'aperçu)"), acts,
+    h("button", { class: "main-btn", onclick: () => { SANDBOX = { perso: id, code: encodeCode(maskFromPresent(P), cfg.act) }; tab = "fiche"; location.hash = ""; render(); } }, "Voir l'écran de " + c.nom),
+    h("small", null, "Dans l'aperçu, tu peux entrer des codes personnage pour tester les rencontres. Rien n'est enregistré sur ton vrai profil de joueur.")));
+
+  const m = h("main"); root.append(m);
+  const st = bodyState(id, P);
+  m.append(h("p", { class: "intro" }, c.nom + " dans cette configuration : corps " + st + ". Porte l'âme de " + C[soulHeldBy(id, P)].nom + ". Son âme est portée par " + C[holderOf(id, P)].nom + "."));
+
+  // Fiche
+  const fiche = h("details", { class: "card", open: true }, h("summary", null, "Fiche"));
+  fiche.append(tf("Rôle", c, "role"), tf("Qui tu es", c, "qui"), tf("Pouvoir", c, "pouvoir"));
+  const codeT = tf("Code personnage (lettres et chiffres)", c, "code"); codeT.querySelector("textarea").addEventListener("change", (e) => { c.code = normCode(e.target.value); markDirty(); rer(); });
+  fiche.append(h("p", { class: "muted" }, "Pour une phrase qui parle de quelqu'un qui peut être absent, écris-la entre crochets : [si Gaëtan : la phrase]. Elle ne s'affiche que s'il joue. Ça marche dans les souvenirs, les messages des âmes, leurs murmures et leurs réactions."), codeT, tf("Détail étrange (facultatif, vide = pas affiché)", c, "marque"), tf("Mot que son âme souffle à celui qui la porte (à lui transmettre)", c, "cle", "Si tu le changes, change-le aussi dans le texte de son âme « Face à " + c.nom + " »."), tf("Ce que sa propre âme lui dit quand il entre ce mot", c, "retrouve"), tf("Mot de remerciement qu'il donne en retour", c, "merci"), tf("Ce que l'âme qu'il porte lui révèle quand il reçoit le remerciement", c, "vu"), DATA.MORCEAUX ? tf("Son morceau de la phrase du passage", DATA.MORCEAUX, id, "Donné par l'âme qu'il porte quand elle est en confiance." + (DATA.REPORT && DATA.REPORT[id] ? " S'il est absent, " + C[DATA.REPORT[id]].nom + " le reçoit." : "")) : null, lf("Souvenirs", c.souvenirs, rer), objEd(c.objectifs, rer));
+  const rel = h("div", { class: "fld" }, h("label", null, "Ce qu'il sait des autres"));
+  Object.keys(c.relations).forEach(o => {
+    const ta = h("textarea", { rows: rowsFor(c.relations[o]) }); ta.value = c.relations[o];
+    ta.addEventListener("input", () => { c.relations[o] = ta.value; markDirty(); });
+    rel.append(h("div", { class: "sub" }, C[o].nom + (P.has(o) ? "" : " (absent ici)")), h("div", { class: "li" }, ta, h("button", { class: "x", onclick: () => { delete c.relations[o]; markDirty(); rer(); } }, "✕")));
+  });
+  rel.append(pickPerso([id, ...Object.keys(c.relations)], (o) => { c.relations[o] = ""; markDirty(); rer(); }, "+ Ajouter une relation…"));
+  fiche.append(rel); m.append(fiche);
+
+
+  // Âme portée
+  const ow = soulHeldBy(id, P), A = AMES[ow];
+  const ame = h("details", { class: "card" }, h("summary", null, "Âme qu'il porte ici : celle de " + C[ow].nom));
+  ame.append(h("p", { class: "muted" }, "Ces textes appartiennent à l'âme de " + C[ow].nom + " : ils s'affichent chez quiconque la porte."));
+  ame.append(lf("Murmures", A.murmures, rer));
+  A.auto.forEach((e, i) => ame.append(tf("Plainte de l'âme, visible dès le début" + (e.si ? " si " + C[e.si].nom + " joue" : ""), e, "x")));
+  Object.keys(A.volets).forEach(w => {
+    const t = tf("Face à " + C[w].nom + (w === ow ? " (propriétaire de l'âme : ce texte doit contenir le mot " + (C[ow].cle || "?") + ")" : " (témoin)") + (P.has(w) ? "" : " · absent ici"), A.volets, w);
+    t.append(h("button", { class: "x", onclick: () => { delete A.volets[w]; markDirty(); rer(); } }, "✕ Supprimer ce volet"));
+    ame.append(t);
+  });
+  ame.append(pickPerso(Object.keys(A.volets), (w) => { A.volets[w] = ""; markDirty(); rer(); }, "+ Ajouter un volet face à…"));
+  ame.append(h("h3", null, "Pages du grimoire dont l'âme se souvient (quand son porteur a transmis son message et reçu le remerciement)"));
+  A.grimoire.forEach(([g, v]) => ame.append(pageEd(g, v)));
+  m.append(ame);
+
+  // Perceptions sur lui
+  const pr = h("details", { class: "card" }, h("summary", null, "Ce que les autres remarquent chez " + c.nom));
+  PERCEPTIONS.forEach((p, i) => {
+    if (p.t !== id) return;
+    const lab = "Visible dès le début" + (p.si ? ", si " + C[p.si].nom + " joue" : "") + (p.seenBy ? ", vu seulement par " + p.seenBy.map(x => C[x].nom).join(", ") : ", vu par tous");
+    const t = tf(lab, p, "x");
+    t.append(h("button", { class: "x", onclick: () => { PERCEPTIONS.splice(i, 1); markDirty(); rer(); } }, "✕ Supprimer"));
+    pr.append(t);
+  });
+  pr.append(h("div", { class: "chips" }, h("button", { onclick: () => { PERCEPTIONS.push({ t: id, a: 1, x: "" }); markDirty(); rer(); } }, "+ Ajouter une remarque")));
+  m.append(pr);
+
+  // Ce qu'il remarque chez les autres (lecture)
+  const vu = h("details", { class: "card" }, h("summary", null, "Ce que " + c.nom + " remarque chez les autres (ici)"));
+  orderedPresent(P).filter(o => o !== id).forEach(o => {
+    const L = PERCEPTIONS.filter(p => p.t === o && ok(p, P) && (!p.seenBy || p.seenBy.includes(id)));
+    vu.append(h("div", { class: "sub" }, C[o].nom), L.length ? h("ul", null, L.map(p => h("li", null, p.x))) : h("p", { class: "muted" }, "Rien."));
+  });
+  vu.append(h("small", null, "Pour modifier une remarque, ouvre la fiche de la personne concernée."));
+  m.append(vu);
+
+  // Grimoire de départ
+  const gr = h("details", { class: "card" }, h("summary", null, "Ses pages de grimoire (dès le début)"));
+  PAGES[id].forEach(([g, v]) => gr.append(pageEd(g, v)));
+  m.append(gr);
+
+  // Fins
+  const fins = h("details", { class: "card" }, h("summary", null, "Ses fins"));
+  if (!DATA.POUVOIR_CORPS) DATA.POUVOIR_CORPS = {};
+  fins.append(tf("Rentre avec son âme dans le corps de quelqu'un d'autre (après la phrase sur le nouveau pouvoir)", FINS[id], "vol"), tf("Pouvoir que reçoit celui qui prend son corps", DATA.POUVOIR_CORPS, id));
+  fins.append(tf("Rentre avec son âme, corps intact", FINS[id], "ok"), tf("Rentre sans son âme (la première chose qu'il voit)", FINS[id], "sans"));
+  if (CORPS_MORT[id]) fins.append(tf("Quelqu'un entre dans son corps mort", CORPS_MORT, id));
+  if (CORPS_MOURANT[id]) fins.append(tf("Quelqu'un entre avec son âme dans son corps mourant", CORPS_MOURANT, id));
+  m.append(fins);
+
+  // Textes communs
+  const gl = h("details", { class: "card" }, h("summary", null, "Textes communs (prologue, présentations, phrase du passage)"));
+  gl.append(tf("Prologue (lu au début)", TEXTES, "prologue"), tf("Règle affichée sur chaque fiche (tout est dans ta tête)", TEXTES, "regle_tete"), tf("Présentation de l'onglet Grimoire", TEXTES, "intro_grimoire"), tf("Présentation de l'onglet Âme", TEXTES, "intro_ame"), tf("Présentation de l'onglet Interactions", TEXTES, "intro_autres"), tf("Phrase du passage (ouvre le rituel du retour)", DATA, "RETOUR", "Si tu la changes, change aussi les 15 morceaux, dans la fiche de chaque personnage."), tf("L'âme donne son morceau", TEXTES, "morceau_ame"), tf("L'âme donne plusieurs morceaux", TEXTES, "morceaux_ame"), tf("Aide sous le morceau", TEXTES, "morceau_aide"), tf("Ta propre âme : corps intact", TEXTES, "corps_intact"), tf("Ta propre âme : corps mourant", TEXTES, "corps_mourant"), tf("Ta propre âme : corps mort", TEXTES, "corps_mort"), tf("Corps mourant, sans âme", DATA, "CORPS_MOURANT_SANS"));
+  m.append(gl);
+}
+
+render();
+</script>
+</body>
+</html>
