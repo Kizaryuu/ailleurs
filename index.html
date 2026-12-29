@@ -7,9 +7,9 @@
 <title>L'Ailleurs</title>
 <meta name="claude:search" content="Application de murder party pour téléphone : chaque joueur ouvre sa fiche de personnage, son âme, ses pages de grimoire et ce qu'il remarque chez les autres. Le maître du jeu ouvre la partie avec un code et fait passer le rituel final. Ambiance mystique violette, pages de grimoire en papier.">
 <style id="css">
-:root{--bg:#120f1e;--card:#1d1930;--line:#352e52;--txt:#ece8f8;--mut:#a59fc0;--acc:#c9a8ff;--gold:#f0c674;--red:#ff8a8a}
+:root{--bg:#120f1e;--card:#1d1930;--line:#352e52;--txt:#ece8f8;--mut:#b7b1d2;--acc:#c9a8ff;--gold:#f0c674;--red:#ff8a8a}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#2a2148,var(--bg) 60%);background-attachment:fixed;color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{max-width:640px;margin:0 auto;padding:12px 12px 60px}
 h1{font-family:Georgia,serif;font-weight:normal;font-size:28px;margin:4px 0 8px;color:var(--acc)}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 8px}
@@ -77,7 +77,7 @@ table.small{font-size:12px}
 .st-priscilla p{font-family:"Segoe Print",cursive;color:#7a2a5a}
 .st-camille p{font-family:"Courier New",monospace}
 .st-hugo{background:#ddd}
-.st-hugo p{color:#666;font-style:italic}
+.st-hugo p{color:#505050;font-style:italic}
 .fld{margin:12px 0}.fld label,label{display:block;font-size:13px;color:var(--mut);margin:10px 0 2px}
 .fld textarea{text-transform:none;letter-spacing:0;font-size:15px}
 .li{display:flex;gap:6px;align-items:flex-start}.li textarea{flex:1}
@@ -89,6 +89,34 @@ button.add{margin-top:6px;font-size:14px;padding:6px 10px}
 .card.sandbox{border-color:var(--gold);background:#2a2412;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .choice .card h2{text-transform:none;letter-spacing:0;font-size:17px}
 .obj{border-left:2px solid var(--line);padding-left:8px;margin:10px 0}.acts{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.acts select.mini{width:auto;padding:6px 8px;margin-top:4px;font-size:14px}
+/* ----- Thème cosmique (tout en CSS : opacity et transform seulement, pour ménager les téléphones) ----- */
+:root{color-scheme:dark}
+html{background:var(--bg)}
+html::before,body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;left:0;right:0;height:100vh;height:100lvh}
+html::before{top:-6vh;left:-6vw;right:-6vw;height:112vh;height:112lvh;background:radial-gradient(circle at 90px 85px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.4px,transparent 1.1px),radial-gradient(circle at 109px 32px,rgba(255,255,255,0.5) 0,rgba(255,255,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 26px 282px,rgba(214,226,255,0.5) 0,rgba(214,226,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 32px 195px,rgba(214,226,255,0.5) 0,rgba(214,226,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 157px 37px,rgba(226,208,255,0.5) 0,rgba(226,208,255,0.5) 0.4px,transparent 1.1px),radial-gradient(circle at 240px 267px,rgba(255,255,255,0.5) 0,rgba(255,255,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 62px 27px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 149px 225px,rgba(226,208,255,0.5) 0,rgba(226,208,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 39px 122px,rgba(255,255,255,0.5) 0,rgba(255,255,255,0.5) 0.4px,transparent 1.1px),radial-gradient(circle at 227px 76px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 82px 222px,rgba(255,255,255,0.5) 0,rgba(255,255,255,0.5) 0.4px,transparent 1.1px),radial-gradient(circle at 86px 294px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 171px 104px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 135px 280px,rgba(255,236,205,0.5) 0,rgba(255,236,205,0.5) 0.4px,transparent 1.1px),radial-gradient(circle at 117px 168px,rgba(226,208,255,0.5) 0,rgba(226,208,255,0.5) 0.6px,transparent 1.3px),radial-gradient(circle at 194px 237px,rgba(214,226,255,0.5) 0,rgba(214,226,255,0.5) 0.4px,transparent 1.1px),radial-gradient(ellipse 80% 45% at 15% 12%,rgba(112,64,190,.42),transparent),radial-gradient(ellipse 75% 40% at 95% 48%,rgba(38,82,170,.36),transparent),radial-gradient(ellipse 85% 40% at 20% 92%,rgba(150,44,128,.28),transparent);background-size:260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,260px 310px,auto,auto,auto;animation:derive 70s ease-in-out infinite alternate}
+body::before{background:radial-gradient(circle at 260px 38px,#fff 0,#fff 1.3px,rgba(226,208,255,.38) 2.2px,rgba(226,208,255,.1) 4.5px,transparent 8px),radial-gradient(circle at 119px 155px,#fff 0,#fff 1.3px,rgba(226,208,255,.38) 2.2px,rgba(226,208,255,.1) 4.5px,transparent 8px),radial-gradient(circle at 211px 208px,rgba(226,208,255,0.95) 0,rgba(226,208,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 93px 237px,rgba(226,208,255,0.95) 0,rgba(226,208,255,0.95) 1.1px,transparent 1.8px),radial-gradient(circle at 213px 289px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 150px 78px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 150px 369px,rgba(226,208,255,0.95) 0,rgba(226,208,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 320px 297px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 1.1px,transparent 1.8px),radial-gradient(circle at 294px 208px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 0.8px,transparent 1.5px);background-size:330px 390px;animation:scintille 4.5s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle at 8px 298px,#fff 0,#fff 1.3px,rgba(226,208,255,.38) 2.2px,rgba(226,208,255,.1) 4.5px,transparent 8px),radial-gradient(circle at 85px 282px,#fff 0,#fff 1.3px,rgba(255,236,205,.38) 2.2px,rgba(255,236,205,.1) 4.5px,transparent 8px),radial-gradient(circle at 59px 194px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 322px 21px,rgba(255,255,255,0.95) 0,rgba(255,255,255,0.95) 1.2px,transparent 1.9px),radial-gradient(circle at 44px 114px,rgba(255,236,205,0.95) 0,rgba(255,236,205,0.95) 1.2px,transparent 1.9px),radial-gradient(circle at 322px 200px,rgba(214,226,255,0.95) 0,rgba(214,226,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 137px 185px,rgba(214,226,255,0.95) 0,rgba(214,226,255,0.95) 1.2px,transparent 1.9px),radial-gradient(circle at 250px 70px,rgba(214,226,255,0.95) 0,rgba(214,226,255,0.95) 0.8px,transparent 1.5px),radial-gradient(circle at 246px 253px,rgba(255,236,205,0.95) 0,rgba(255,236,205,0.95) 0.8px,transparent 1.5px);background-size:410px 350px;animation:scintille 6.5s ease-in-out -4s infinite alternate}
+html::after{content:"";position:fixed;z-index:-1;pointer-events:none;top:12vh;left:75vw;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(201,168,255,.6) 30%,transparent);opacity:0;transform:rotate(-32deg);animation:filante 17s linear 3s infinite}
+@keyframes scintille{from{opacity:.12}to{opacity:1}}
+@keyframes derive{from{transform:translate3d(-2vw,-2vh,0)}to{transform:translate3d(2vw,2vh,0)}}
+@keyframes filante{0%{opacity:0;transform:rotate(-32deg) translateX(0)}1%{opacity:.9}5%{opacity:.7}7%,100%{opacity:0;transform:rotate(-32deg) translateX(-115vmax)}}
+@keyframes arrive{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.entre .card,.entre .page,.entre .intro{animation:arrive .4s ease-out backwards}
+.entre main>:nth-child(2){animation-delay:.06s}.entre main>:nth-child(3){animation-delay:.12s}.entre main>:nth-child(n+4){animation-delay:.18s}
+.card{box-shadow:0 6px 22px rgba(5,3,14,.45)}
+.card.volet{box-shadow:0 0 20px rgba(201,168,255,.2)}
+h1,.nom{text-shadow:0 0 16px rgba(201,168,255,.45)}
+.big{text-shadow:0 0 18px rgba(240,198,116,.4)}
+.role,.intro,.foot,main>.muted,h2.sep,#app>.foot,button.ghost{text-shadow:0 0 3px var(--bg),0 0 5px var(--bg),0 0 8px var(--bg)}
+main>.intro,main>p.muted{background:rgba(18,15,30,.82);border-radius:10px;padding:8px 12px;margin:10px 0}
+nav{margin:0 -12px;padding:6px 12px 8px;background:linear-gradient(var(--bg) 82%,transparent)}
+header button.acte{background:var(--card)}
+button{transition:background-color .2s,border-color .2s,transform .12s}
+button:not(:disabled):active{transform:scale(.97)}
+button.on,.main-btn:not(:disabled){box-shadow:0 0 14px rgba(201,168,255,.35)}
+.main-btn:disabled{opacity:1;background:#3a3358;color:#d3cdea}
+::placeholder{color:#9d96ba;opacity:1}
+@media (prefers-reduced-motion:reduce){html::before,body::before,body::after,html::after,.entre .card,.entre .page,.entre .intro{animation:none}body::before,body::after{opacity:.7}}
 </style>
 </head>
 <body>
@@ -185,7 +213,11 @@ function resetProgression() {
   try { Object.keys(localStorage).filter(k => k.startsWith("ailleurs_") && !/^ailleurs_(perso|code|secret|last_perso|mj_|ed_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 }
 const root = document.getElementById("app");
+let vueAvant = null;
 function render() {
+  // Animation d'arrivée seulement quand on change d'écran, pas à chaque mise à jour
+  const vue = [location.hash, store.get("perso", null), store.get("code", ""), tab].join("|");
+  if (vue !== vueAvant) { vueAvant = vue; root.className = "entre"; setTimeout(() => { root.className = ""; }, 800); }
   root.innerHTML = "";
   if (location.hash === "#mj") return renderMJ();
   if (location.hash === "#edition") return renderEditor();
